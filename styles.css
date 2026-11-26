@@ -1,632 +1,536 @@
+/* Fuel Log — styled after Apple's Human Interface Guidelines:
+   - SF (the system font) throughout, sized on the iOS type ramp (Large Title 34,
+     Title 2 22, Headline/Body 17, Subheadline 15, Footnote 13, Caption 12),
+     sentence case instead of all-caps labels, tabular figures for numbers
+   - iOS system colors (grouped backgrounds, separators, label/secondaryLabel)
+     with a green tint, and Fitness-style rings: tinted track, same-hue fill
+   - Inset grouped lists: filled rounded cards with hairline separators
+     instead of outlined boxes; 44pt+ touch targets
+   - Tab bar for top-level navigation, nav-bar buttons instead of a floating
+     action button, segmented controls, bottom sheets and centered alerts
+   Variable names (--lime, --amber, ...) are kept from the earlier design
+   since JS references some of them inline; --lime is simply "the tint". */
 :root{
-  --bg: #0F1613;
-  --bg-panel: #161F1B;
-  --bg-panel-2: #1C2722;
-  --line: #2A3833;
-  --ink: #E9F0EC;
-  --ink-dim: #8FA39A;
-  --lime: #C6F135;
-  --lime-rgb: 198,241,53;
-  --lime-dim: #7C9A2C;
-  --amber: #F2A93B;
-  --red: #E8654F;
-  --font-display: 'Manrope', -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Consolas, monospace;
-  --font-body: 'Inter', -apple-system, 'Segoe UI', sans-serif;
+  --bg: #000000;                 /* systemGroupedBackground (dark) */
+  --bg-panel: #1C1C1E;           /* secondarySystemGroupedBackground */
+  --bg-panel-2: #2C2C2E;         /* tertiarySystemGroupedBackground */
+  --sheet-bg: #1C1C1E;
+  --field: #1C1C1E;              /* text fields on the page */
+  --field-elevated: #2C2C2E;     /* text fields inside a sheet */
+  --fill: rgba(118,118,128,0.24);/* tertiarySystemFill: segmented track */
+  --seg-selected: #636366;
+  --line: rgba(84,84,88,0.65);   /* separator */
+  --ink: #FFFFFF;                /* label */
+  --ink-dim: rgba(235,235,245,0.6); /* secondaryLabel */
+  --ink-3: rgba(235,235,245,0.3);   /* tertiaryLabel */
+  --lime: #30D158;   --lime-rgb: 48,209,88;   --lime-dim: rgba(48,209,88,0.5);
+  --on-tint: #000000;
+  --amber: #FF9F0A;  --amber-rgb: 255,159,10;
+  --blue: #0A84FF;   --blue-rgb: 10,132,255;
+  --red: #FF453A;    --red-rgb: 255,69,58;
+  --bar-bg: rgba(22,22,24,0.8);
+  --hud-bg: rgba(44,44,46,0.94);
+  --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", system-ui, sans-serif;
+  --font-display: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+  --font-mono: var(--font-body);
 }
-/* Light theme: overrides the same custom properties, toggled via Settings by
-   setting data-theme="light" on <html> (see the inline script in index.html
-   and setTheme() in state.js). Deliberately not nearly-white-on-pure-white —
-   that read as glary/harsh — so --bg and --bg-panel sit a bit further apart
-   from paper-white, and the accent colors are a touch deeper since they need
-   to hold up against a light surface instead of a dark one. */
 :root[data-theme="light"]{
-  --bg: #E9ECE3;
-  --bg-panel: #F6F7F2;
-  --bg-panel-2: #DFE4D6;
-  --line: #CDD3C2;
-  --ink: #1B241D;
-  --ink-dim: #5A6856;
-  --lime: #6B9124;
-  --lime-rgb: 107,145,36;
-  --lime-dim: #51701C;
-  --amber: #A66A1A;
-  --red: #BD4433;
+  --bg: #F2F2F7;
+  --bg-panel: #FFFFFF;
+  --bg-panel-2: #F2F2F7;
+  --sheet-bg: #F2F2F7;
+  --field: #FFFFFF;
+  --field-elevated: #FFFFFF;
+  --fill: rgba(118,118,128,0.12);
+  --seg-selected: #FFFFFF;
+  --line: rgba(60,60,67,0.2);
+  --ink: #000000;
+  --ink-dim: rgba(60,60,67,0.6);
+  --ink-3: rgba(60,60,67,0.3);
+  /* Accessible (darker) variants of systemGreen/Orange/Red — the standard
+     light-mode ones are too faint as text or as a button fill on white */
+  --lime: #248A3D;   --lime-rgb: 36,138,61;   --lime-dim: rgba(36,138,61,0.5);
+  --on-tint: #FFFFFF;
+  --amber: #C93400;  --amber-rgb: 201,52,0;
+  --blue: #0040DD;   --blue-rgb: 0,64,221;
+  --red: #D70015;    --red-rgb: 215,0,21;
+  --bar-bg: rgba(249,249,249,0.85);
+  --hud-bg: rgba(255,255,255,0.96);
 }
 
-/* iOS Safari shows its own translucent gray overlay on tap by default, which
-   briefly covers whatever color a button/row actually changed to on click —
-   e.g. tapping a day in the week strip would flash green, then look like it
-   "turned gray" for a moment while that overlay faded, even though the
-   underlying selected state was already correct the whole time. */
+/* iOS Safari's own gray tap overlay would briefly cover a button's real
+   pressed/selected color, so it's turned off everywhere */
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
 html{overflow-x:hidden;}
 body{
   margin:0; background:var(--bg); color:var(--ink);
-  font-family:var(--font-body);
-  padding:0 0 calc(100px + env(safe-area-inset-bottom, 0px)) 0;
+  font-family:var(--font-body); font-size:17px; letter-spacing:-0.2px;
+  font-variant-numeric:tabular-nums;
+  /* room for the tab bar at the bottom */
+  padding:0 0 calc(96px + env(safe-area-inset-bottom, 0px)) 0;
   -webkit-font-smoothing:antialiased;
   overflow-x:hidden;
-  /* Belt-and-suspenders: a fixed-position modal's own width is never part of
-     the document's scrollable area, which is exactly why the weight-modal
-     date field could be fixed without the same fix reaching the Übernehmen
-     tab's identical-looking field, still sitting in normal page flow — if
-     iOS ever renders a native input/select wider than its own box again,
-     this stops it from ever making the whole page scroll sideways instead of
-     just clipping that one control. */
 }
-/* Standalone PWA mode draws the app right under the phone's status bar (clock,
-   battery), so push the whole page down by the device's safe-area inset —
-   falls back to the normal 20px on browsers/devices without a notch */
-.wrap{max-width:640px; margin:0 auto; padding:max(20px, env(safe-area-inset-top)) 16px 20px;}
+button{font-family:inherit; letter-spacing:inherit;}
+/* Standalone PWA mode draws right under the status bar, so the page starts
+   below the device's safe-area inset */
+.wrap{max-width:640px; margin:0 auto; padding:max(16px, env(safe-area-inset-top)) 16px 20px;}
+.hidden{display:none !important;}
 
+/* --- Navigation bar: large title + icon buttons (settings, add) --- */
 .topbar{
-  display:flex; align-items:baseline; justify-content:space-between;
-  margin-bottom:18px; padding-bottom:14px; border-bottom:1px solid var(--line);
+  display:flex; align-items:flex-end; justify-content:space-between; gap:12px;
+  margin:8px 0 14px;
 }
-.brand{
-  font-family:var(--font-display); font-weight:800; font-size:28px; letter-spacing:0.2px;
-  color:var(--lime); line-height:1;
+.large-title{
+  margin:0; font-size:34px; line-height:41px; font-weight:700; letter-spacing:0.4px;
+  min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
 }
-.brand small{
-  display:block; font-family:var(--font-mono); font-weight:500; font-size:11px;
-  letter-spacing:1px; color:var(--ink-dim); text-transform:uppercase; margin-top:5px;
+.nav-actions{display:flex; gap:12px; padding-bottom:3px; flex-shrink:0;}
+.nav-icon-btn{
+  width:36px; height:36px; border-radius:50%; border:none; cursor:pointer; padding:0;
+  background:var(--fill); color:var(--lime);
+  display:flex; align-items:center; justify-content:center;
 }
+.nav-icon-btn svg{width:20px; height:20px;}
+.nav-icon-btn.primary{background:var(--lime); color:var(--on-tint);}
+.nav-icon-btn:active{opacity:0.6;}
 
-.settings-toggle{
-  background:var(--bg-panel); border:1px solid var(--line); color:var(--ink-dim);
-  font-size:16px; width:34px; height:34px; border-radius:50%; cursor:pointer;
-  display:flex; align-items:center; justify-content:center; line-height:1;
+/* --- Tab bar --- */
+.tabbar{
+  position:fixed; left:0; right:0; bottom:0; z-index:50;
+  display:flex; justify-content:center;
+  padding:6px 0 max(8px, env(safe-area-inset-bottom));
+  background:var(--bar-bg);
+  -webkit-backdrop-filter:saturate(180%) blur(20px); backdrop-filter:saturate(180%) blur(20px);
+  border-top:0.5px solid var(--line);
 }
-.settings-toggle:hover{border-color:var(--lime); color:var(--lime);}
+.tab-btn{
+  flex:1; max-width:160px; background:none; border:none; cursor:pointer; padding:2px 0;
+  color:#8E8E93; display:flex; flex-direction:column; align-items:center; gap:3px;
+  font-size:10px; font-weight:500; letter-spacing:0.1px;
+}
+.tab-btn svg{width:26px; height:26px;}
+.tab-btn.active{color:var(--lime);}
 
+/* --- Pushed page nav bar (add page): "‹ Zurück" + centered title --- */
+.navbar{
+  display:grid; grid-template-columns:1fr auto 1fr; align-items:center;
+  min-height:44px; margin:0 0 6px;
+}
+.nav-back{
+  justify-self:start; display:flex; align-items:center; gap:2px; margin-left:-8px;
+  background:none; border:none; color:var(--lime); font-size:17px; cursor:pointer; padding:8px;
+}
+.nav-back svg{width:13px; height:21px;}
+.nav-title{font-size:17px; font-weight:600; text-align:center;}
+
+/* --- Period steppers (week/month/Übernehmen): ‹ label › --- */
 .datebar{
   display:flex; align-items:center; justify-content:space-between;
-  background:var(--bg-panel); border:1px solid var(--line); border-radius:10px;
-  padding:10px 14px; margin-bottom:16px;
+  background:var(--bg-panel); border-radius:12px; padding:6px 6px; margin-bottom:16px;
 }
 .datebar button{
-  background:none; border:none; color:var(--ink-dim); font-size:20px; cursor:pointer;
-  padding:4px 10px; border-radius:6px;
+  background:none; border:none; color:var(--lime); font-size:26px; line-height:1; cursor:pointer;
+  width:44px; height:40px; border-radius:10px;
 }
-.datebar button:hover{ color:var(--lime); background:var(--bg-panel-2); }
-.datebar .datelabel{
-  font-family:var(--font-body); font-weight:600; font-size:14px; letter-spacing:0.2px; text-align:center;
+.datebar button:active{background:var(--fill);}
+.datebar .datelabel{font-size:17px; font-weight:600; text-align:center;}
+.datebar .datelabel .today-tag, .dateline .today-tag{
+  color:var(--lime); font-size:12px; font-weight:600; letter-spacing:0;
+  display:block; margin-top:2px; text-transform:capitalize;
 }
-.datebar .datelabel .today-tag{
-  color:var(--lime); font-family:var(--font-mono); font-weight:600; font-size:10px;
-  letter-spacing:1px; display:block; margin-top:3px;
-}
-.datebar .spacer{width:34px;}
+.datebar .spacer{width:44px;}
 
-/* Day view header: a full week strip instead of single-day prev/next arrows —
-   shows the whole Mon-Sun week, highlights the selected day (and marks today
-   even when it isn't the selected day), and the ‹/› buttons page by a whole
-   week instead of one day at a time. */
-.daybar{
-  background:var(--bg-panel); border:1px solid var(--line); border-radius:10px;
-  padding:12px 14px; margin-bottom:16px;
-}
-.dateline{
-  text-align:center; font-family:var(--font-body); font-weight:600; font-size:14px;
-  letter-spacing:0.2px; margin-bottom:10px;
-}
-.dateline .today-tag{
-  color:var(--lime); font-family:var(--font-mono); font-weight:600; font-size:10px;
-  letter-spacing:1px; display:block; margin-top:3px;
-}
-.weekstrip{display:flex; align-items:center; gap:4px;}
-/* Direct-child combinator (>) so this only ever targets the ‹ › week-nav
-   buttons — a plain descendant selector here also matched the .ws-day cells
-   (they're <button>s nested inside .weekstrip too), and the extra "button"
-   element type gave that :hover rule just enough specificity to beat
-   .ws-day.selected's background. On a touchscreen the :hover state sticks
-   after a tap, so a tapped (correctly green) day would flash green and then
-   sit stuck on this rule's gray background until tapping elsewhere. */
+/* --- Day view: week strip, in the style of Calendar's week row --- */
+.daybar{background:var(--bg-panel); border-radius:14px; padding:12px 8px 10px; margin-bottom:16px;}
+.dateline{text-align:center; font-size:15px; font-weight:600; margin-bottom:10px;}
+.weekstrip{display:flex; align-items:center; gap:2px;}
+/* Direct-child combinator: only the ‹ › paging buttons, never the day cells
+   (also <button>s) — a sticky touch :hover on a cell would otherwise win */
 .weekstrip > button{
-  background:none; border:none; color:var(--ink-dim); font-size:18px; cursor:pointer;
-  padding:4px 6px; border-radius:6px; flex-shrink:0;
+  background:none; border:none; color:var(--lime); font-size:24px; line-height:1; cursor:pointer;
+  width:30px; height:44px; flex-shrink:0; padding:0;
 }
-.weekstrip > button:hover{color:var(--lime); background:var(--bg-panel-2);}
-.weekstrip-days{display:grid; grid-template-columns:repeat(7,1fr); gap:4px; flex:1; min-width:0;}
+.weekstrip-days{display:grid; grid-template-columns:repeat(7,1fr); gap:2px; flex:1; min-width:0;}
 .ws-day{
-  background:var(--bg-panel-2); border:1px solid var(--line); border-radius:8px; color:var(--ink);
-  padding:6px 2px; display:flex; flex-direction:column; align-items:center; gap:2px;
-  cursor:pointer; min-width:0;
+  background:none; border:none; color:var(--ink); padding:2px 0; cursor:pointer; min-width:0;
+  display:flex; flex-direction:column; align-items:center; gap:4px;
 }
-.ws-day:hover{border-color:var(--lime);}
-.ws-day .ws-dow{
-  font-family:var(--font-body); font-weight:600; font-size:9px; color:var(--ink-dim);
-  text-transform:uppercase; letter-spacing:0.3px;
+.ws-day .ws-dow{font-size:11px; font-weight:500; color:var(--ink-dim);}
+.ws-day .ws-num{
+  width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  font-size:17px; font-weight:500;
 }
-.ws-day .ws-num{font-family:var(--font-display); font-weight:800; font-size:14px;}
-.ws-day.selected{background:var(--lime); border-color:var(--lime);}
-.ws-day.selected .ws-dow, .ws-day.selected .ws-num{color:#0F1613;}
-.ws-day.is-today:not(.selected){border-color:var(--lime);}
-.ws-day.is-today:not(.selected) .ws-num{color:var(--lime);}
+.ws-day.is-today .ws-num{color:var(--lime); font-weight:600;}
+.ws-day.selected .ws-num{background:var(--lime); color:var(--on-tint); font-weight:600;}
 
-.ring-row{
-  display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:16px;
-}
+/* --- Rings (Fitness style: tinted track in the same hue as its fill) --- */
+.ring-row{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:16px;}
 .macro-row{grid-template-columns:repeat(3, 1fr);}
-/* The day's calorie target as the headline of the page: a large ring with the
-   number inside, and the target and remaining kcal beside it */
-.kcal-hero{
-  display:flex; align-items:center; gap:18px; margin-bottom:12px;
-  background:var(--bg-panel); border:1px solid var(--line); border-radius:16px; padding:16px 18px;
+.stat-ring-wrap{position:relative; width:62px; height:62px; margin:0 auto;}
+.stat-ring-circle{position:absolute; inset:0; width:100%; height:100%;}
+.stat-ring-circle circle{fill:none; stroke-width:7;}
+.stat-ring-fill{stroke-linecap:round; transition:stroke-dashoffset 0.5s ease;}
+.stat-ring-wrap .num{
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-display); font-weight:700; font-size:16px; line-height:1;
 }
-.kcal-hero .stat-ring-wrap{width:124px; height:124px; margin:0; flex-shrink:0;}
-.kcal-hero .stat-ring-circle circle{stroke-width:4;}
-.kcal-hero .stat-ring-fill{stroke:var(--lime);}
-.kcal-hero .stat-ring-wrap .num{font-size:30px; color:var(--lime);}
-.kcal-hero-info{min-width:0; flex:1;}
-.kcal-hero-label{
-  font-family:var(--font-body); font-weight:700; font-size:12px; letter-spacing:.06em;
-  text-transform:uppercase; color:var(--ink-dim);
+.stat{
+  position:relative; min-width:0; background:var(--bg-panel); border-radius:14px;
+  padding:14px 4px 12px; text-align:center;
 }
-.kcal-hero-target{font-family:var(--font-mono); font-size:15px; color:var(--ink); margin-top:4px;}
-.kcal-hero-left{font-family:var(--font-mono); font-size:14px; font-weight:600; color:var(--lime); margin-top:6px;}
+.stat .label{font-size:13px; font-weight:600; margin-top:8px;}
+.stat .sub{font-size:12px; color:var(--ink-dim); margin-top:1px;}
+.stat.protein .stat-ring-track{stroke:rgba(var(--amber-rgb),0.22);}
+.stat.protein .stat-ring-fill, .stat.protein .label{stroke:var(--amber); color:var(--amber);}
+.stat.carbs .stat-ring-track{stroke:rgba(var(--blue-rgb),0.22);}
+.stat.carbs .stat-ring-fill, .stat.carbs .label{stroke:var(--blue); color:var(--blue);}
+.stat.fat .stat-ring-track{stroke:rgba(var(--red-rgb),0.22);}
+.stat.fat .stat-ring-fill, .stat.fat .label{stroke:var(--red); color:var(--red);}
 
-/* Day overview: stacked split bars with a legend underneath */
-.dash-card{
-  display:grid; gap:18px; background:var(--bg-panel); border:1px solid var(--line);
-  border-radius:14px; padding:16px 18px; margin-bottom:16px;
+/* The day's calories as the hero card */
+.kcal-hero{
+  display:flex; align-items:center; gap:20px; margin-bottom:10px;
+  background:var(--bg-panel); border-radius:14px; padding:18px 20px;
 }
-.dash-label{
-  font-size:12px; font-weight:600; color:var(--ink-dim); text-transform:uppercase;
-  letter-spacing:.05em; margin-bottom:8px;
+.kcal-hero .stat-ring-wrap{width:120px; height:120px; margin:0; flex-shrink:0;}
+.kcal-hero .stat-ring-circle circle{stroke-width:8;}
+.kcal-hero .stat-ring-track{stroke:rgba(var(--lime-rgb),0.22);}
+.kcal-hero .stat-ring-fill{stroke:var(--lime);}
+.kcal-hero .stat-ring-wrap .num{font-size:30px;}
+.kcal-hero-info{min-width:0; flex:1;}
+.kcal-hero-label{font-size:15px; font-weight:600; color:var(--lime);}
+.kcal-hero-target{font-size:17px; color:var(--ink-dim); margin-top:2px;}
+.kcal-hero-left{font-family:var(--font-display); font-size:22px; font-weight:700; margin-top:8px;}
+
+/* --- Section headers (Health-style bold titles) --- */
+.section-title{font-size:22px; font-weight:700; letter-spacing:0.35px; margin:28px 2px 10px;}
+
+/* --- Rows & inset grouped lists --- */
+.meal{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  background:var(--bg-panel); border-radius:12px; padding:12px 16px; margin-bottom:8px; min-height:44px;
 }
-.dash-bar{display:flex; height:10px; border-radius:5px; overflow:hidden; background:var(--line); gap:2px;}
+.meal .name{font-size:17px; font-weight:400;}
+.meal .macros{font-size:13px; color:var(--ink-dim); margin-top:2px;}
+.meal .kcalval{font-size:17px; font-weight:600; margin-right:8px; white-space:nowrap;}
+.meal-right{display:flex; align-items:center; flex-shrink:0;}
+.del-btn, .edit-btn{
+  background:none; border:none; color:var(--ink-3); cursor:pointer; font-size:16px;
+  width:34px; height:34px; border-radius:50%; padding:0;
+}
+.edit-btn:active{color:var(--lime); background:var(--fill);}
+.del-btn:active{color:var(--red); background:var(--fill);}
+
+/* A meal is one inset grouped card: header row, macro line, then its
+   entries as plain rows separated by hairlines */
+.meal-group{margin-bottom:12px; padding:0 16px; background:var(--bg-panel); border-radius:14px;}
+.meal-group .meal{
+  background:none; border-radius:0; padding:11px 0; margin:0; border-top:0.5px solid var(--line);
+}
+.meal-group-header{
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  padding:12px 0 4px; cursor:pointer; min-height:44px;
+}
+.meal-group-header .cat-left{display:flex; align-items:center; gap:12px; min-width:0;}
+.meal-group-header .cat-name{font-size:17px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.meal-group-header .cat-meta{display:flex; align-items:center; gap:10px; flex-shrink:0;}
+.meal-group-header .cat-kcal{font-size:15px; color:var(--ink-dim);}
+.cat-ring{width:30px; height:30px; flex-shrink:0;}
+.cat-ring-track, .cat-ring-fill{fill:none; stroke-width:4;}
+.cat-ring-track{stroke:rgba(var(--lime-rgb),0.22);}
+.cat-ring-fill{stroke:var(--lime); stroke-linecap:round; transition:stroke-dashoffset 0.5s ease;}
+.cat-meta-divider{display:none;}
+.group-chevron{color:var(--ink-3); font-size:12px; width:14px; text-align:center;}
+.cat-add-btn, .quick-add-btn{
+  width:30px; height:30px; border-radius:50%; border:none; cursor:pointer; padding:0; flex-shrink:0;
+  background:rgba(var(--lime-rgb),0.16); color:var(--lime);
+  display:flex; align-items:center; justify-content:center; font-size:21px; font-weight:500; line-height:1;
+}
+.cat-add-btn:active, .quick-add-btn:active{opacity:0.6;}
+.quick-add-btn.copied{background:var(--lime); color:var(--on-tint); cursor:default;}
+/* Per-meal macro totals, under the header */
+.meal-macros{margin:0 0 10px 42px; font-size:13px; color:var(--ink-dim);}
+#addView .meal-macros, #addView .meal-group-header .cat-left{margin-left:0;}
+
+/* List action row at the end of a group ("Als Mahlzeit speichern",
+   "Mahlzeit löschen"): plain tint text, like an action cell in Settings */
+.meal-text-btn{
+  display:block; width:100%; text-align:left; margin:0; padding:12px 0;
+  background:none; border:none; border-top:0.5px solid var(--line); border-radius:0;
+  color:var(--lime); font-size:17px; cursor:pointer;
+}
+.meal-text-btn:active{opacity:0.5;}
+.meal-text-btn.danger{color:var(--red);}
+.meal-text-btn.danger.armed{font-weight:600;}
+
+/* --- Day overview card --- */
+.dash-card{display:grid; gap:18px; background:var(--bg-panel); border-radius:14px; padding:16px; margin-bottom:12px;}
+.dash-label{font-size:15px; font-weight:600; margin-bottom:10px;}
+.dash-bar{display:flex; height:10px; border-radius:5px; overflow:hidden; background:var(--fill); gap:2px;}
 .dash-bar span{height:100%; min-width:0; transition:width 0.4s ease;}
-.dash-legend{
-  display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:10px;
-  font-family:var(--font-mono); font-size:12px; color:var(--ink-dim);
-}
+.dash-legend{display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:10px; font-size:13px; color:var(--ink-dim);}
 .dash-legend span{display:inline-flex; align-items:center; gap:6px;}
 .dash-dot{width:8px; height:8px; border-radius:50%; display:inline-block; flex-shrink:0;}
 
-.stat{
-  position:relative; min-width:0; background:var(--bg-panel); border-radius:10px;
-  padding:12px 4px 10px; text-align:center;
-}
-/* A real circular progress ring (unlike the per-meal ones in the day view's
-   own list, this one has its value centered inside it) — stat-ring-track is
-   the always-visible dim base circle; stat-ring-fill draws on top and reveals
-   itself clockwise via stroke-dashoffset, using the circle's real
-   circumference (2πr, r=27 — see STAT_RING_CIRCUMFERENCE in day.js) since
-   plain <circle> elements can't rely on the pathLength="100" shortcut used
-   elsewhere in this app (day.js's .cat-ring, week-month.js) reliably enough. */
-.stat-ring-wrap{position:relative; width:58px; height:58px; margin:0 auto;}
-.stat-ring-circle{position:absolute; inset:0; width:100%; height:100%;}
-.stat-ring-circle circle{fill:none; stroke-width:5;}
-.stat-ring-track{stroke:var(--line);}
-.stat-ring-fill{stroke-linecap:round; transition:stroke-dashoffset 0.4s ease;}
-.stat.kcal .stat-ring-fill{stroke:var(--lime);}
-.stat.protein .stat-ring-fill{stroke:var(--amber);}
-.stat.carbs .stat-ring-fill{stroke:#5FB7E8;}
-.stat.fat .stat-ring-fill{stroke:var(--red);}
-
-.stat-ring-wrap .num{
-  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
-  font-family:var(--font-display); font-weight:800; font-size:15px; line-height:1;
-}
-.stat .label{
-  font-family:var(--font-body); font-weight:600; font-size:10.5px; color:var(--ink-dim);
-  text-transform:uppercase; letter-spacing:0.3px; margin-top:6px;
-}
-.stat .sub{
-  font-family:var(--font-mono); font-size:10px; color:var(--ink-dim); margin-top:2px;
-}
-.stat.kcal .num{color:var(--lime);}
-.stat.protein .num{color:var(--amber);}
-.stat.carbs .num{color:#5FB7E8;}
-.stat.fat .num{color:var(--red);}
-
-.section-title{
-  font-family:var(--font-body); font-weight:700; font-size:13px; letter-spacing:0.3px;
-  color:var(--ink-dim); margin:22px 0 10px 2px;
-}
-
-.meal{
-  display:flex; align-items:center; justify-content:space-between;
-  background:var(--bg-panel); border:1px solid var(--line); border-radius:10px;
-  padding:14px 16px; margin-bottom:8px;
-}
-.meal .name{font-size:17px; font-weight:600;}
-.meal .macros{
-  font-family:var(--font-mono); font-weight:500; font-size:13.5px; color:var(--ink-dim); margin-top:5px;
-}
-.meal .kcalval{font-family:var(--font-mono); font-weight:600; font-size:18px; color:var(--lime); margin-right:10px;}
-.meal-right{display:flex; align-items:center;}
-.del-btn{
-  background:none; border:none; color:var(--ink-dim); cursor:pointer; font-size:19px;
-  padding:4px 7px; border-radius:6px;
-}
-.del-btn:hover{color:var(--red); background:var(--bg-panel-2);}
-.edit-btn{
-  background:none; border:none; color:var(--ink-dim); cursor:pointer; font-size:18px;
-  padding:4px 7px; border-radius:6px;
-}
-.edit-btn:hover{color:var(--lime); background:var(--bg-panel-2);}
-
-/* Each meal sits in its own frame; its entry rows are set into it, one shade
-   darker, so the frame reads as the container for the meal */
-.meal-group{
-  margin-bottom:14px; padding:4px 14px 8px;
-  background:var(--bg-panel); border:1px solid var(--line); border-radius:14px;
-}
-.meal-group .meal{background:var(--bg);}
-.meal-group-header{
-  display:flex; align-items:center; justify-content:space-between;
-  padding:8px 2px 10px; margin-bottom:10px; border-bottom:1px solid var(--line); cursor:pointer;
-}
-.meal-group-header:hover{border-color:var(--lime);}
-.meal-group-header .cat-left{display:flex; align-items:center; gap:10px; min-width:0;}
-.meal-group-header .cat-name{
-  font-family:var(--font-body); font-weight:700; font-size:16px;
-}
-.meal-group-header .cat-meta{display:flex; align-items:center; gap:12px;}
-.meal-group-header .cat-kcal{
-  font-family:var(--font-mono); font-weight:500; font-size:13.5px; color:var(--ink-dim);
-}
-/* Per-meal circular progress ring: how much of that meal's rough kcal budget
-   (see MEAL_KCAL_SHARE in day.js) has been logged so far — same idea as the
-   day's own kcal ring at the top, just per meal and drawn as a circle instead
-   of a rounded rectangle */
-.cat-ring{width:32px; height:32px; flex-shrink:0;}
-.cat-ring-track, .cat-ring-fill{fill:none; stroke-width:3;}
-.cat-ring-track{stroke:var(--line);}
-.cat-ring-fill{stroke:var(--lime); stroke-linecap:round; transition:stroke-dashoffset 0.4s ease;}
-/* A thin vertical rule between the chevron (tap = expand/collapse) and the +
-   (tap = add) — both used to sit right next to each other with nothing but a
-   10px gap between two ~25px targets, easy to fat-finger the wrong one. The
-   rule plus the bigger gap it sits in, plus the larger button below, give
-   each its own clearly separate zone instead of two targets touching. */
-.cat-meta-divider{width:1px; height:20px; background:var(--line); flex-shrink:0;}
-.cat-add-btn{
-  width:34px; height:34px; border-radius:50%; border:1px solid var(--line); background:none; color:var(--ink-dim);
-  display:flex; align-items:center; justify-content:center; font-size:19px; line-height:1; padding:0; cursor:pointer;
-  flex-shrink:0;
-}
-.meal-group-header:hover .cat-add-btn{border-color:var(--lime); color:var(--lime);}
-.group-chevron{color:var(--ink-dim); font-size:14px;}
-
-/* Per-meal macro totals, small and muted under the header */
-.meal-macros{
-  margin:-2px 2px 10px; font-family:var(--font-mono); font-size:12px; color:var(--ink-dim);
-}
-
-.fab-add{
-  position:fixed; left:50%; transform:translateX(-50%);
-  bottom:calc(20px + env(safe-area-inset-bottom, 0px));
-  width:68px; height:68px; border-radius:50%; background:var(--lime); color:#0F1613;
-  border:none; font-size:36px; font-weight:700; line-height:1; cursor:pointer;
-  display:flex; align-items:center; justify-content:center;
-  box-shadow:0 6px 18px rgba(0,0,0,0.35); z-index:60;
-}
-.fab-add:hover{background:#D9FF55;}
-
-.macrocell{flex:1; min-width:0;}
-
-/* Shared form-field look, used by the modals, the add-food page and the
-   weight page alike — kept generic instead of re-scoped per container */
-.row{display:flex; gap:8px; margin:14px 0 8px;}
-.macrow{margin-bottom:14px;}
-input[type="text"], input[type="number"], input[type="email"], input[type="date"], select{
-  background:var(--bg-panel-2); border:1px solid var(--line); border-radius:7px;
-  color:var(--ink); padding:9px 10px; font-family:var(--font-body); font-size:14px;
-  width:100%; max-width:100%; outline:none;
-}
-input:focus, select:focus{border-color:var(--lime);}
-
-/* Date fields: iOS renders <input type="date"> with its own fixed native
-   chrome (centered text, its own width) that ignores width/max-width and
-   can't be reliably restyled or constrained — every attempt at that (forcing
-   width, centering the overflow, ...) either broke the layout or just looked
-   plain. Instead the native input is made fully invisible but still on top
-   (so taps still open the real native picker and it still holds the real
-   value), sized to exactly fill .date-field-wrap via inset:0 — a stronger
-   sizing mechanism than width:100%, since it isn't subject to the input's
-   own intrinsic-size preferences the way normal-flow sizing is. What's
-   actually visible underneath is .date-field-display, styled exactly like
-   every other input in the app (left-aligned text, our own calendar icon) —
-   this sidesteps iOS's native rendering entirely instead of fighting it. */
-.date-field-wrap{position:relative;}
-.date-field-display{
-  display:flex; align-items:center; justify-content:space-between;
-  background:var(--bg-panel-2); border:1px solid var(--line); border-radius:7px;
-  color:var(--ink); padding:9px 10px; font-family:var(--font-body); font-size:14px;
-}
-.date-field-wrap:focus-within .date-field-display{border-color:var(--lime);}
-.date-field-icon{color:var(--ink-dim); flex-shrink:0; margin-left:8px;}
-.date-field-native{
-  position:absolute; inset:0; width:100%; height:100%;
-  opacity:0; margin:0; padding:0; border:0; cursor:pointer;
-}
-input.name-input{flex:2;}
-label.mini{
-  font-family:var(--font-body); font-weight:600; font-size:10.5px; color:var(--ink-dim);
-  text-transform:uppercase; display:block; margin-bottom:4px; letter-spacing:0.4px;
-  line-height:1.2; min-height:2.4em;
-}
-#addView .search-go{width:auto; flex:0 0 auto; padding:9px 16px; margin-top:0;}
-.search-hint{
-  color:var(--ink-dim); font-size:13px; text-align:center; padding:22px 10px;
-}
-.search-section-label{
-  color:var(--ink-dim); font-family:var(--mono, monospace); font-size:11px; letter-spacing:.08em;
-  text-transform:uppercase; padding:4px 4px 8px;
-}
-.search-result{cursor:pointer;}
-.search-result:hover{border-color:var(--lime);}
-.quick-add-btn{
-  background:none; border:1px solid var(--line); color:var(--ink-dim); cursor:pointer;
-  width:32px; height:32px; border-radius:50%; font-size:18px; line-height:1; flex-shrink:0;
-  display:flex; align-items:center; justify-content:center;
-}
-.quick-add-btn:hover{border-color:var(--lime); color:var(--lime); background:var(--bg-panel-2);}
-.quick-add-btn.copied{border-color:var(--lime); color:var(--lime); cursor:default;}
-
-/* Inline "how much did you eat" editor, expanded directly under one search
-   result (never a separate section at the bottom of the page) */
-.search-result-detail{
-  background:var(--bg-panel-2); border:1px solid var(--line); border-radius:10px;
-  padding:12px 14px; margin:-2px 0 8px;
-}
-.search-result-detail .row{margin:0 0 10px;}
-.detail-macros{
-  font-family:var(--font-mono); font-size:12.5px; color:var(--ink-dim); margin-bottom:10px;
-}
-
-/* Barcode tab: live camera preview while scanning */
-#scannerWrap{margin-top:10px;}
-#scannerVideo{
-  width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:10px;
-  background:#000; border:1px solid var(--line); display:block; margin-bottom:10px;
-}
-.add-submit{
-  width:100%; background:var(--lime); color:#0F1613; border:none; border-radius:8px;
-  padding:11px; font-family:var(--font-body); font-weight:700; font-size:13px;
-  letter-spacing:0.4px; text-transform:uppercase; cursor:pointer; margin-top:2px;
-}
-.add-submit:hover{background:#D9FF55;}
-.add-submit:disabled{opacity:0.4; cursor:default;}
-
-.mode-toggle{
-  display:flex; gap:6px; margin:14px 0;
-}
-.mode-btn{
-  flex:1; min-width:0; background:var(--bg-panel); border:1px solid var(--line); color:var(--ink-dim);
-  font-family:var(--font-body); font-weight:600; font-size:10.5px; letter-spacing:0; text-transform:uppercase;
-  padding:9px 2px; border-radius:8px; cursor:pointer; line-height:1.2;
-  overflow-wrap:break-word; hyphens:auto; text-align:center;
-}
-.mode-btn.active{border-color:var(--lime); color:var(--lime); background:var(--bg-panel-2);}
-
-.week-toggle{
-  text-align:center; margin-top:26px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap;
-}
-.week-toggle button{
-  background:none; border:1px solid var(--line); color:var(--ink-dim);
-  font-family:var(--font-body); font-weight:600; font-size:12.5px; letter-spacing:0.3px; text-transform:uppercase;
-  padding:9px 14px; border-radius:20px; cursor:pointer;
-}
-.week-toggle button:hover{border-color:var(--lime); color:var(--lime);}
-
-/* Day view's 3 preview cards (Woche/Monat/Gewicht), replacing what used to be
-   a row of 3 plain nav buttons — each shows a live one-line summary of that
-   page so it reads as a preview, not just a link, and the whole card (not
-   just some button inside it) is the tap target */
-.page-preview{
-  background:var(--bg-panel); border:1px solid var(--line); border-radius:10px;
-  padding:14px 16px; margin-bottom:10px; cursor:pointer;
-}
-.page-preview:hover{border-color:var(--lime);}
+/* --- Summary cards on the day view (Woche/Monat/Gewicht) — Health-style
+   highlight cards: title row with chevron, one-line stat, mini chart --- */
+.page-preview{background:var(--bg-panel); border-radius:14px; padding:14px 16px; margin-bottom:12px; cursor:pointer;}
+.page-preview:active{opacity:0.7;}
 .page-preview-header{display:flex; align-items:center; justify-content:space-between;}
-.page-preview-title{font-family:var(--font-body); font-weight:700; font-size:15px;}
-.page-preview-arrow{color:var(--ink-dim); font-size:20px; line-height:1;}
-.page-preview:hover .page-preview-arrow{color:var(--lime);}
-.page-preview-stats{
-  font-family:var(--font-mono); font-size:12.5px; color:var(--ink-dim); margin-top:6px;
-}
-
-/* Week preview: 7 thin bars, one per day of the current week, height = that
-   day's % of the kcal target (same idea as the week view's own per-day bars,
-   just compact enough to sit inside the preview card) */
-.preview-bars{display:flex; align-items:flex-end; gap:4px; height:36px; margin-top:12px;}
-.preview-bar{flex:1; min-height:4px; border-radius:3px; background:var(--bg-panel-2);}
+.page-preview-title{font-size:15px; font-weight:600; color:var(--lime);}
+.page-preview-arrow{color:var(--ink-3); font-size:22px; line-height:1;}
+.page-preview-stats{font-size:15px; color:var(--ink-dim); margin-top:6px;}
+.preview-bars{display:flex; align-items:flex-end; gap:5px; height:40px; margin-top:12px;}
+.preview-bar{flex:1; min-height:4px; border-radius:4px; background:var(--fill);}
 .preview-bar.has-data{background:var(--lime);}
 .preview-bar.is-today{box-shadow:0 0 0 2px var(--lime-dim) inset;}
-
-/* Month preview: a small version of the month heatmap, same color buckets
-   (hm-empty/low/mid/good/over, from heatClass() in week-month.js), just
-   without the day numbers or legend — this is a glance, not the full page */
-.preview-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:3px; margin-top:12px;}
-.preview-cell{aspect-ratio:1; border-radius:3px; background:var(--bg-panel-2);}
+.preview-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-top:12px;}
+.preview-cell{aspect-ratio:1; border-radius:4px; background:var(--fill);}
 .preview-cell.hm-blank{visibility:hidden;}
-.preview-cell.hm-low{background:rgba(var(--lime-rgb),0.18);}
-.preview-cell.hm-mid{background:rgba(var(--lime-rgb),0.45);}
+.preview-cell.hm-low{background:rgba(var(--lime-rgb),0.25);}
+.preview-cell.hm-mid{background:rgba(var(--lime-rgb),0.55);}
 .preview-cell.hm-good{background:var(--lime);}
 .preview-cell.hm-over{background:var(--amber);}
-
-/* Weight preview: the same line-chart building block as the full weight
-   page's chart (weight-line/weight-dot-last), just a shorter, label-free
-   strip — see buildWeightSparkline() in weight.js */
 .weight-sparkline{width:100%; height:auto; display:block; margin-top:10px;}
 
-.weight-show-all{
-  display:block; width:100%; margin:10px 0 0; background:none; border:1px solid var(--line); color:var(--ink-dim);
-  font-family:var(--font-body); font-weight:600; font-size:12.5px; letter-spacing:0.3px; text-transform:uppercase;
-  padding:9px 14px; border-radius:20px; cursor:pointer;
+/* --- Forms --- */
+.macrocell{flex:1; min-width:0;}
+.row{display:flex; gap:8px; margin:12px 0 8px;}
+.macrow{margin-bottom:14px;}
+input[type="text"], input[type="number"], input[type="email"], input[type="date"], select{
+  background:var(--field); border:none; border-radius:10px;
+  color:var(--ink); padding:11px 12px; font-family:var(--font-body); font-size:17px;
+  width:100%; max-width:100%; outline:none; min-height:44px;
+  -webkit-appearance:none; appearance:none;
 }
-.weight-show-all:hover{border-color:var(--lime); color:var(--lime);}
+select{
+  padding-right:34px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5 6 1.5l3 3M3 7.5l3 3 3-3' fill='none' stroke='%238E8E93' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 12px center;
+}
+input:focus, select:focus{box-shadow:0 0 0 2px var(--lime-dim);}
+input::placeholder{color:var(--ink-3);}
+input.name-input{flex:2;}
+label.mini{display:block; font-size:13px; color:var(--ink-dim); margin:0 0 6px 4px; line-height:1.25; min-height:1.25em;}
 
-.heatmap-grid{
-  display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-top:4px;
+/* Date fields: the native <input type="date"> is kept invisible on top (so
+   taps still open the real iOS picker), with our own styled display under it
+   — iOS's native date chrome can't be reliably sized or restyled */
+.date-field-wrap{position:relative;}
+.date-field-display{
+  display:flex; align-items:center; justify-content:space-between; min-height:44px;
+  background:var(--field); border-radius:10px; color:var(--ink); padding:11px 12px; font-size:17px;
 }
-.heatmap-dow{
-  font-family:var(--font-body); font-weight:600; font-size:10.5px; color:var(--ink-dim); text-align:center;
-  text-transform:uppercase; padding-bottom:4px;
-}
-.heatmap-cell{
-  aspect-ratio:1; border-radius:6px; border:1px solid var(--line);
-  display:flex; align-items:center; justify-content:center;
-  font-family:var(--font-mono); font-weight:500; font-size:11px; color:var(--ink-dim); cursor:pointer;
-}
-.heatmap-cell.hm-blank{visibility:hidden; cursor:default;}
-.heatmap-cell.hm-empty{background:var(--bg-panel);}
-.heatmap-cell.hm-low{background:rgba(var(--lime-rgb),0.18); color:var(--ink); border-color:transparent;}
-.heatmap-cell.hm-mid{background:rgba(var(--lime-rgb),0.45); color:var(--ink); border-color:transparent;}
-.heatmap-cell.hm-good{background:var(--lime); color:#0F1613; font-weight:700; border-color:transparent;}
-.heatmap-cell.hm-over{background:var(--amber); color:#0F1613; font-weight:700; border-color:transparent;}
-.heatmap-cell.is-today{box-shadow:0 0 0 2px var(--lime) inset;}
+.date-field-wrap:focus-within .date-field-display{box-shadow:0 0 0 2px var(--lime-dim);}
+.date-field-icon{color:var(--lime); flex-shrink:0; margin-left:8px;}
+.date-field-native{position:absolute; inset:0; width:100%; height:100%; opacity:0; margin:0; padding:0; border:0; cursor:pointer;}
 
-.heatmap-legend{
-  display:flex; align-items:center; justify-content:center; gap:6px; margin-top:12px;
-  font-family:var(--font-body); font-weight:500; font-size:10.5px; color:var(--ink-dim); text-transform:uppercase;
+/* Filled button (primary action) */
+.add-submit{
+  width:100%; min-height:50px; background:var(--lime); color:var(--on-tint); border:none; border-radius:12px;
+  padding:14px; font-size:17px; font-weight:600; cursor:pointer; margin-top:4px;
 }
-.heatmap-legend .sw{width:12px; height:12px; border-radius:3px; display:inline-block;}
+.add-submit:active{opacity:0.75;}
+.add-submit:disabled{opacity:0.4; cursor:default;}
+#addView .search-go{width:auto; flex:0 0 auto; padding:0 18px; margin-top:0; min-height:44px;}
 
-/* Weight page */
-.chart-box{
-  background:var(--bg-panel); border:1px solid var(--line); border-radius:10px;
-  padding:14px; margin-bottom:14px;
+/* Segmented control (add-page tabs, weight period, settings switches) */
+.mode-toggle, .lang-switch{
+  display:flex; gap:0; background:var(--fill); border-radius:9px; padding:2px; margin:14px 0;
 }
-.weight-chart{width:100%; height:auto; display:block;}
-.weight-grid-line{stroke:var(--line); stroke-width:1;}
-.weight-line{fill:none; stroke:var(--lime); stroke-width:2; stroke-linejoin:round; stroke-linecap:round;}
-.weight-dot{fill:var(--bg-panel); stroke:var(--lime); stroke-width:1.5;}
-.weight-dot-last{fill:var(--lime); stroke:none;}
-.weight-axis-label{
-  font-family:var(--font-mono); font-size:8px; fill:var(--ink-dim);
+.mode-btn, .lang-opt{
+  flex:1; min-width:0; background:none; border:none; color:var(--ink); cursor:pointer;
+  font-size:13px; font-weight:500; letter-spacing:-0.1px; line-height:1.2;
+  padding:7px 2px; border-radius:7px; min-height:32px;
+  overflow-wrap:break-word; hyphens:auto; text-align:center;
+  transition:background 0.2s ease;
 }
+.mode-btn.active, .lang-opt.active{
+  background:var(--seg-selected); font-weight:600;
+  box-shadow:0 3px 8px rgba(0,0,0,0.12), 0 3px 1px rgba(0,0,0,0.04);
+}
+.lang-switch{margin:0;}
+/* Five segments on the add page: a hair smaller so "Mahlzeiten" fits in one
+   line even when selected (bold) on a 375pt-wide phone */
+#addView .mode-btn{font-size:12.5px; letter-spacing:-0.3px; padding:7px 0;}
 
-.weight-row{
-  display:flex; align-items:center; justify-content:space-between;
-  padding:9px 4px; border-bottom:1px solid var(--line); cursor:pointer;
-}
-.weight-row:hover{background:var(--bg-panel);}
-.weight-row .wr-date{font-family:var(--font-body); font-weight:500; font-size:13px; color:var(--ink-dim);}
-.weight-row .wr-val{font-family:var(--font-mono); font-weight:600; font-size:14px;}
-.weight-row .wr-right{display:flex; align-items:center;}
-.weight-row .wr-del{
-  background:none; border:none; color:var(--ink-dim); cursor:pointer; font-size:15px;
-  padding:2px 6px; border-radius:6px; margin-left:8px;
-}
-.weight-row .wr-del:hover{color:var(--red); background:var(--bg-panel-2);}
+/* --- Add page --- */
+.search-hint{color:var(--ink-dim); font-size:15px; text-align:center; padding:28px 16px; line-height:1.35;}
+.search-section-label{font-size:13px; color:var(--ink-dim); text-transform:uppercase; letter-spacing:0; padding:6px 16px 7px;}
+.search-result{cursor:pointer;}
+.search-result:active{opacity:0.7;}
+.search-result-detail{background:var(--bg-panel); border-radius:12px; padding:4px 16px 16px; margin:-4px 0 10px;}
+.search-result-detail .row{margin:8px 0 10px;}
+.search-result-detail input, .search-result-detail select{background:var(--bg-panel-2);}
+:root[data-theme="light"] .search-result-detail input, :root[data-theme="light"] .search-result-detail select{background:#F2F2F7;}
+.detail-macros{font-size:13px; color:var(--ink-dim); margin-bottom:12px;}
+#scannerWrap{margin-top:10px;}
+#scannerVideo{width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:14px; background:#000; display:block; margin-bottom:10px;}
+#scannerWrap .mode-btn{background:var(--fill); width:100%; padding:12px; font-size:17px; color:var(--lime); border-radius:12px;}
 
-.week-panel{margin-top:16px;}
-.week-day{
-  display:grid; grid-template-columns:64px 1fr 50px; align-items:center; gap:10px;
-  padding:10px 4px; border-bottom:1px solid var(--line); cursor:pointer;
-}
-.week-day:hover{background:var(--bg-panel);}
-.week-day .wd-label{font-family:var(--font-body); font-weight:600; font-size:13px; color:var(--ink-dim);}
-.week-day .wd-label .wd-date{display:block; font-size:10.5px; opacity:0.75; font-weight:500;}
-.week-day .wd-bar-track{height:6px; background:var(--bg-panel-2); border-radius:3px; overflow:hidden;}
-.week-day .wd-bar-fill{height:100%; background:var(--lime); border-radius:3px;}
-.week-day .wd-kcal{font-family:var(--font-mono); font-weight:600; font-size:13px; text-align:right;}
-.week-day.is-today:not(.selected) .wd-label{color:var(--lime);}
-/* The day currently open in the day view (not necessarily today) gets a full
-   green row here, same idea as the selected cell in the day view's own header
-   strip — so it's visible which day you're on even while browsing the week */
-.week-day.selected{background:var(--lime); border-radius:8px;}
-.week-day.selected .wd-label, .week-day.selected .wd-kcal{color:#0F1613;}
-.week-day.selected .wd-bar-track{background:rgba(15,22,19,0.25);}
-.week-day.selected .wd-bar-fill{background:#0F1613;}
+/* --- Week / month / weight pages --- */
+.week-panel{margin-top:0;}
+/* The tab bar replaces the old "Zurück zum Tag" buttons, and the large
+   title replaces the weight page's own heading */
+.week-toggle{display:none;}
+#weightView > .section-title{display:none;}
 
 .week-summary{
   display:flex; justify-content:space-between; background:var(--bg-panel);
-  border:1px solid var(--line); border-radius:10px; padding:14px; margin-bottom:10px;
+  border-radius:14px; padding:14px 6px; margin-bottom:12px;
 }
-.week-summary div{text-align:center; flex:1;}
-.week-summary .wsnum{font-family:var(--font-display); font-weight:800; font-size:20px; color:var(--lime);}
-.week-summary .wslabel{font-family:var(--font-body); font-weight:600; font-size:10.5px; color:var(--ink-dim); letter-spacing:0.3px; text-transform:uppercase; margin-top:3px;}
+.week-summary > div{text-align:center; flex:1; min-width:0;}
+.week-summary .wsnum{font-family:var(--font-display); font-weight:700; font-size:22px;}
+.week-summary .wslabel{font-size:12px; color:var(--ink-dim); margin-top:2px;}
 
-.loading{text-align:center; color:var(--ink-dim); padding:30px; font-family:var(--font-body); font-weight:500; font-size:13px;}
-.hidden{display:none !important;}
+#weekList{background:var(--bg-panel); border-radius:14px; padding:0 16px;}
+#weekList .loading{padding:24px;}
+.week-day{
+  display:grid; grid-template-columns:60px 1fr 52px; align-items:center; gap:12px;
+  padding:11px 0; border-top:0.5px solid var(--line); cursor:pointer; min-height:44px;
+}
+.week-day:first-child{border-top:none;}
+.week-day .wd-label{font-size:17px;}
+.week-day .wd-label .wd-date{display:block; font-size:13px; color:var(--ink-dim);}
+.week-day .wd-bar-track{height:8px; background:var(--fill); border-radius:4px; overflow:hidden;}
+.week-day .wd-bar-fill{height:100%; background:var(--lime); border-radius:4px;}
+.week-day .wd-kcal{font-size:17px; font-weight:600; text-align:right;}
+.week-day.is-today .wd-label{color:var(--lime);}
+/* The day open in the day view: tinted, bold label instead of a whole
+   highlighted row */
+.week-day.selected .wd-label{color:var(--lime); font-weight:600;}
 
-/* A snackbar-style toast at the bottom of the screen after adding an entry.
-   Colors are inverted from the page (bg<->ink) rather than themed panel
-   colors — that gives it strong contrast against whatever view is
-   underneath in both dark and light mode, without hardcoding either. It's
-   always in the DOM (not display:none'd) so opacity/transform can animate
-   on every show, including a second add right after the first. */
+#monthHeatmap{background:var(--bg-panel); border-radius:14px; padding:14px;}
+.heatmap-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:6px;}
+.heatmap-dow{font-size:12px; font-weight:500; color:var(--ink-dim); text-align:center; padding-bottom:4px;}
+.heatmap-cell{
+  aspect-ratio:1; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  font-size:15px; color:var(--ink); cursor:pointer;
+}
+.heatmap-cell.hm-blank{visibility:hidden; cursor:default;}
+.heatmap-cell.hm-empty{background:none; color:var(--ink-dim);}
+.heatmap-cell.hm-low{background:rgba(var(--lime-rgb),0.22);}
+.heatmap-cell.hm-mid{background:rgba(var(--lime-rgb),0.5);}
+.heatmap-cell.hm-good{background:var(--lime); color:var(--on-tint); font-weight:600;}
+.heatmap-cell.hm-over{background:var(--amber); color:var(--on-tint); font-weight:600;}
+.heatmap-cell.is-today{box-shadow:0 0 0 2px var(--lime) inset;}
+.heatmap-cell.is-today.hm-good, .heatmap-cell.is-today.hm-over{box-shadow:0 0 0 2px var(--bg-panel) inset, 0 0 0 4px var(--lime) inset;}
+.heatmap-legend{
+  display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px 8px; margin-top:14px;
+  font-size:12px; color:var(--ink-dim);
+}
+.heatmap-legend .sw{width:12px; height:12px; border-radius:50%; display:inline-block; border:none !important;}
+.heatmap-legend .sw:first-child{box-shadow:0 0 0 1px var(--line) inset;}
+
+.chart-box{background:var(--bg-panel); border-radius:14px; padding:14px 12px; margin-bottom:14px;}
+.weight-chart{width:100%; height:auto; display:block;}
+.weight-grid-line{stroke:var(--line); stroke-width:0.5;}
+.weight-line{fill:none; stroke:var(--lime); stroke-width:2.5; stroke-linejoin:round; stroke-linecap:round;}
+.weight-dot{fill:var(--bg-panel); stroke:var(--lime); stroke-width:1.5;}
+.weight-dot-last{fill:var(--lime); stroke:none;}
+.weight-axis-label{font-family:var(--font-body); font-size:9px; fill:var(--ink-dim);}
+#weightAddBtn{margin-bottom:24px;}
+
+#weightHistory{background:var(--bg-panel); border-radius:14px; padding:0 16px;}
+#weightHistory:empty{display:none;}
+.weight-row{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:8px 0; min-height:44px; border-top:0.5px solid var(--line); cursor:pointer;
+}
+.weight-row:first-child{border-top:none;}
+.weight-row .wr-date{font-size:17px;}
+.weight-row .wr-val{font-size:17px; color:var(--ink-dim);}
+.weight-row .wr-right{display:flex; align-items:center;}
+.weight-row .wr-del{
+  background:none; border:none; color:var(--ink-3); cursor:pointer; font-size:14px;
+  width:32px; height:32px; border-radius:50%; margin-left:4px; padding:0;
+}
+.weight-row .wr-del:active{color:var(--red); background:var(--fill);}
+.weight-show-all{
+  display:block; width:100%; text-align:left; margin:0; padding:12px 0;
+  background:none; border:none; border-top:0.5px solid var(--line);
+  color:var(--lime); font-size:17px; cursor:pointer;
+}
+
+.loading{text-align:center; color:var(--ink-dim); padding:30px; font-size:15px;}
+
+/* --- Undo HUD: a floating capsule above the tab bar --- */
 .undo-toast{
-  /* Clears the floating + button (68px tall, 20px from the bottom) with a
-     visible gap, instead of sitting on top of it */
-  position:fixed; left:50%; bottom:calc(104px + env(safe-area-inset-bottom));
+  position:fixed; left:50%; bottom:calc(76px + env(safe-area-inset-bottom));
   transform:translate(-50%, 12px); opacity:0; pointer-events:none;
-  display:flex; align-items:center; gap:16px; max-width:calc(100% - 32px);
-  background:var(--ink); color:var(--bg); border-radius:12px; padding:13px 18px;
-  box-shadow:0 10px 28px rgba(0,0,0,0.35);
-  font-family:var(--font-body); font-weight:600; font-size:13.5px;
+  display:flex; align-items:center; gap:18px; max-width:calc(100% - 32px);
+  background:var(--hud-bg); color:var(--ink); border-radius:14px; padding:12px 14px 12px 18px;
+  -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px);
+  box-shadow:0 8px 30px rgba(0,0,0,0.25), 0 0 0 0.5px var(--line);
+  font-size:15px; font-weight:500;
   transition:opacity 0.25s ease, transform 0.25s ease;
   z-index:200;
 }
 .undo-toast.show{opacity:1; transform:translate(-50%, 0); pointer-events:auto;}
 .undo-toast #undoToastBtn{
-  /* A solid lime chip with fixed dark text (not var(--lime) as plain text) —
-     the toast itself already inverts ink/bg per theme, so lime-as-text would
-     sit on the "wrong" side of the contrast scale in one of the two themes */
-  background:var(--lime); color:#0F1613; border:none; border-radius:7px; cursor:pointer;
-  font-family:var(--font-body); font-weight:800; font-size:13px;
-  text-transform:uppercase; letter-spacing:0.03em; padding:6px 10px; flex-shrink:0;
+  background:none; border:none; color:var(--lime); cursor:pointer;
+  font-size:15px; font-weight:600; padding:4px; flex-shrink:0;
 }
 
+/* --- Sheets (edit, weight, settings, save meal): slide up from the bottom --- */
 .modal-overlay{
-  position:fixed; inset:0; background:rgba(0,0,0,0.55);
-  display:flex; align-items:center; justify-content:center;
-  padding:20px; z-index:100;
+  position:fixed; inset:0; background:rgba(0,0,0,0.4);
+  display:flex; align-items:flex-end; justify-content:center;
+  padding:0; z-index:100; animation:overlay-in 0.25s ease;
 }
 .modal-box{
-  background:var(--bg-panel); border:1px solid var(--line); border-radius:12px;
-  padding:20px; max-width:340px; width:100%;
+  --field: var(--field-elevated);
+  position:relative; width:100%; max-width:640px; max-height:92vh; overflow-y:auto;
+  background:var(--sheet-bg); border-radius:14px 14px 0 0;
+  padding:8px 16px calc(20px + env(safe-area-inset-bottom));
+  animation:sheet-in 0.32s cubic-bezier(0.2, 0.9, 0.3, 1);
 }
-.modal-box .modal-title{font-size:16px; font-weight:700; margin-bottom:4px;}
-.modal-box .modal-text{
-  font-family:var(--font-body); font-weight:500; font-size:13px; color:var(--ink-dim); margin-bottom:18px;
+.modal-box::before{
+  content:''; display:block; width:36px; height:5px; border-radius:3px;
+  background:var(--ink-3); margin:0 auto 14px;
 }
-.settings-box{max-width:400px; max-height:85vh; overflow-y:auto;}
-.settings-section{margin-bottom:20px;}
-.settings-section:last-of-type{margin-bottom:0;}
-.settings-label{
-  font-family:var(--font-body); font-weight:700; font-size:12.5px; letter-spacing:0.3px; text-transform:uppercase;
-  color:var(--ink-dim); margin-bottom:8px;
-}
-.lang-switch{display:flex; gap:8px;}
-.lang-opt{
-  flex:1; background:var(--bg-panel-2); border:1px solid var(--line); color:var(--ink-dim);
-  padding:9px; border-radius:7px; font-family:var(--font-body); font-weight:500; font-size:14px; cursor:pointer;
-}
-.lang-opt.active{border-color:var(--lime); color:var(--lime);}
-#calcApplyBtn{margin-top:4px;}
-.settings-hint{
-  font-family:var(--font-body); font-weight:500; font-size:12px; color:var(--ink-dim);
-  line-height:1.4; margin:-2px 0 10px;
-}
-.import-confirm{
-  background:var(--bg-panel-2); border:1px solid var(--line); border-radius:10px;
-  padding:12px; margin-top:4px;
-}
-.import-confirm .settings-hint{margin:0 0 10px;}
-.modal-actions{display:flex; gap:10px;}
+@keyframes overlay-in{from{opacity:0;}}
+@keyframes sheet-in{from{transform:translateY(100%);}}
+.modal-box .modal-title{font-size:17px; font-weight:600; text-align:center; margin-bottom:4px;}
+.modal-box .modal-text{font-size:15px; color:var(--ink-dim); text-align:center; margin-bottom:12px;}
+.modal-actions{display:flex; gap:10px; margin-top:16px;}
 .modal-actions button{
-  flex:1; border-radius:8px; padding:11px; font-family:var(--font-body);
-  font-weight:700; font-size:13px; letter-spacing:0.3px; text-transform:uppercase;
-  cursor:pointer; border:1px solid var(--line);
+  flex:1; min-height:50px; border-radius:12px; padding:14px; font-size:17px; font-weight:600;
+  cursor:pointer; border:none;
 }
-.modal-btn-cancel{background:var(--bg-panel-2); color:var(--ink);}
-.modal-btn-cancel:hover{border-color:var(--ink-dim);}
-.modal-btn-confirm{background:var(--red); color:#0F1613; border-color:var(--red);}
-.modal-btn-confirm:hover{background:#F2846F;}
+.modal-actions button:active{opacity:0.7;}
+.modal-btn-cancel{background:var(--field); color:var(--lime);}
+.modal-btn-confirm{background:var(--red); color:#FFFFFF;}
+.modal-btn-confirm.modal-btn-save{background:var(--lime); color:var(--on-tint);}
 
-/* Small full-width text button at the end of a meal list: "Als Mahlzeit
-   speichern" in the day view, "Mahlzeit löschen" in the Mahlzeiten tab */
-.meal-text-btn{
-  display:block; width:100%; margin:2px 0 4px; padding:9px;
-  background:none; border:1px dashed var(--line); border-radius:10px; color:var(--ink-dim);
-  font-family:var(--font-body); font-weight:600; font-size:12.5px; cursor:pointer;
+/* Settings sheet: grouped sections with small uppercase headers, as in
+   the iOS Settings app */
+.settings-box{max-height:92vh;}
+.settings-section{margin-bottom:24px;}
+.settings-section:last-of-type{margin-bottom:0;}
+.settings-label{font-size:13px; color:var(--ink-dim); text-transform:uppercase; margin:0 0 8px 4px;}
+.settings-section .row:first-of-type{margin-top:0;}
+#calcApplyBtn{margin-top:4px;}
+.settings-hint{font-size:13px; color:var(--ink-dim); line-height:1.35; margin:-2px 4px 10px;}
+.settings-section .lang-switch + .settings-hint{margin-top:10px;}
+.import-confirm{background:var(--field); border-radius:12px; padding:14px; margin-top:10px;}
+.import-confirm .settings-hint{margin:0 0 10px;}
+
+/* Alert (delete confirmation): small, centered, buttons divided by hairlines */
+.modal-overlay.alert{align-items:center; padding:40px;}
+.modal-overlay.alert .modal-box{
+  width:270px; max-width:270px; border-radius:14px; padding:20px 16px 0; overflow:hidden;
+  background:var(--hud-bg); -webkit-backdrop-filter:blur(30px); backdrop-filter:blur(30px);
+  animation:alert-in 0.2s ease;
 }
-.meal-text-btn:hover{border-color:var(--lime); color:var(--lime);}
-.meal-text-btn.danger:hover, .meal-text-btn.danger.armed{border-color:var(--red); color:var(--red);}
+.modal-overlay.alert .modal-box::before{display:none;}
+@keyframes alert-in{from{transform:scale(1.12); opacity:0;}}
+.modal-overlay.alert .modal-text{font-size:13px; color:var(--ink); margin-bottom:18px;}
+.modal-overlay.alert .modal-actions{gap:0; margin:0 -16px; border-top:0.5px solid var(--line);}
+.modal-overlay.alert .modal-actions button{
+  background:none; border-radius:0; min-height:44px; padding:11px; font-weight:400;
+}
+.modal-overlay.alert .modal-btn-cancel{color:var(--lime); border-right:0.5px solid var(--line);}
+.modal-overlay.alert .modal-btn-confirm{color:var(--red); font-weight:600;}

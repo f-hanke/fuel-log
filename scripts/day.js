@@ -49,13 +49,13 @@ function renderDashboard(totals){
   currentEntries.forEach((e) => { kcalByCat[categoryOf(e)] += Number(e.kcal) || 0; });
   renderSplit('dashMealBar', 'dashMealLegend', [
     { label: t('catBreakfast'), value: kcalByCat.breakfast, color: 'var(--lime)' },
-    { label: t('catLunch'), value: kcalByCat.lunch, color: '#5FB7E8' },
+    { label: t('catLunch'), value: kcalByCat.lunch, color: 'var(--blue)' },
     { label: t('catDinner'), value: kcalByCat.dinner, color: 'var(--amber)' },
     { label: t('catSnacks'), value: kcalByCat.snacks, color: 'var(--ink-dim)' },
   ]);
   renderSplit('dashMacroBar', 'dashMacroLegend', [
     { label: t('labelProtein'), value: (totals.protein || 0) * 4, color: 'var(--amber)' },
-    { label: t('labelCarbs'), value: (totals.carbs || 0) * 4, color: '#5FB7E8' },
+    { label: t('labelCarbs'), value: (totals.carbs || 0) * 4, color: 'var(--blue)' },
     { label: t('labelFat'), value: (totals.fat || 0) * 9, color: 'var(--red)' },
   ]);
 }

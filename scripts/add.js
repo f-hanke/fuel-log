@@ -42,7 +42,7 @@ function openAddPage(category){
   showView('add');
 }
 
-document.getElementById('fabAdd').addEventListener('click', ()=>{
+document.getElementById('navAddBtn').addEventListener('click', ()=>{
   openAddPage(defaultCategoryByTime());
 });
 // Tapping a meal's own + opens the add page pre-set to that category;
