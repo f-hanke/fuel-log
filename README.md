@@ -11,6 +11,7 @@ A lightweight nutrition and macro tracker, built as an installable Progressive W
   - Search real products via the [Open Food Facts](https://world.openfoodfacts.org/) database, scaled to the amount you ate
   - Scan a barcode with your camera
   - Quick manual entry (name + macros)
+- **Saved meals** — save a logged meal (e.g. your usual breakfast) and log it again in one tap
 - **Week and month overviews**, with a GitHub-style heatmap for the month view
 - **Weight tracking** — log body weight over time and see it charted
 - **Settings**
@@ -49,7 +50,8 @@ i18n/                   de.js / en.js translation strings
 scripts/
   state.js               shared state, i18n, date helpers
   day.js                 day view rendering + edit/delete
-  add.js                 add-food page: search / barcode / quick entry
+  add.js                 add-food page: search / barcode / copy / quick entry
+  saved-meals.js         saved meals: save from day view, log from Mahlzeiten tab
   week-month.js           week + month views, heatmap
   weight.js               weight tracking + chart
   settings.js             settings modal

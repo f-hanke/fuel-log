@@ -301,6 +301,7 @@
     <div class="mode-toggle">
       <button class="mode-btn active" id="addModeSearch" data-i18n="addModeSearch">Suche</button>
       <button class="mode-btn" id="addModeBarcode" data-i18n="addModeBarcode">Barcode</button>
+      <button class="mode-btn" id="addModeMeals" data-i18n="addModeMeals">Mahlzeiten</button>
       <button class="mode-btn" id="addModeCopy" data-i18n="addModeCopy">Übernehmen</button>
       <button class="mode-btn" id="addModeQuick" data-i18n="addModeQuick">Schnelleingabe</button>
     </div>
@@ -321,6 +322,10 @@
       </div>
       <div id="barcodeStatus" class="search-hint"></div>
       <div id="barcodeResults"></div>
+    </div>
+
+    <div id="addMealsTab" class="hidden">
+      <div id="mealsResults"></div>
     </div>
 
     <div id="addCopyTab" class="hidden">
@@ -427,6 +432,20 @@
     <div class="modal-actions">
       <button class="modal-btn-cancel" id="editCancelBtn" data-i18n="cancel">Abbrechen</button>
       <button class="modal-btn-confirm modal-btn-save" id="editSaveBtn" data-i18n="save">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="saveMealModal">
+  <div class="modal-box">
+    <div class="modal-title" data-i18n="saveMealTitle">Mahlzeit speichern</div>
+    <div class="modal-text" id="saveMealText"></div>
+    <div class="row">
+      <input type="text" class="name-input" id="saveMealName" data-i18n-placeholder="saveMealPlaceholder">
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn-cancel" id="saveMealCancelBtn" data-i18n="cancel">Abbrechen</button>
+      <button class="modal-btn-confirm modal-btn-save" id="saveMealConfirmBtn" data-i18n="save">Speichern</button>
     </div>
   </div>
 </div>
@@ -580,6 +599,7 @@
 <script src="scripts/state.js"></script>
 <script src="scripts/day.js"></script>
 <script src="scripts/add.js"></script>
+<script src="scripts/saved-meals.js"></script>
 <script src="scripts/week-month.js"></script>
 <script src="scripts/weight.js"></script>
 <script src="scripts/settings.js"></script>
