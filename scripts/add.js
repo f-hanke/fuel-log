@@ -37,6 +37,7 @@ function openAddPage(category){
   resetSearchTab();
   resetBarcodeTab();
   resetCopyTab();
+  resetMealsTab();
   resetQuickTab();
   showView('add');
 }
@@ -67,16 +68,19 @@ document.getElementById('addBack').addEventListener('click', ()=>{
 function switchAddTab(tab){
   document.getElementById('addModeSearch').classList.toggle('active', tab === 'search');
   document.getElementById('addModeBarcode').classList.toggle('active', tab === 'barcode');
+  document.getElementById('addModeMeals').classList.toggle('active', tab === 'meals');
   document.getElementById('addModeCopy').classList.toggle('active', tab === 'copy');
   document.getElementById('addModeQuick').classList.toggle('active', tab === 'quick');
   document.getElementById('addSearchTab').classList.toggle('hidden', tab !== 'search');
   document.getElementById('addBarcodeTab').classList.toggle('hidden', tab !== 'barcode');
+  document.getElementById('addMealsTab').classList.toggle('hidden', tab !== 'meals');
   document.getElementById('addCopyTab').classList.toggle('hidden', tab !== 'copy');
   document.getElementById('addQuickTab').classList.toggle('hidden', tab !== 'quick');
   if(tab !== 'barcode') stopScan();
 }
 document.getElementById('addModeSearch').addEventListener('click', ()=> switchAddTab('search'));
 document.getElementById('addModeBarcode').addEventListener('click', ()=> switchAddTab('barcode'));
+document.getElementById('addModeMeals').addEventListener('click', ()=> switchAddTab('meals'));
 document.getElementById('addModeCopy').addEventListener('click', ()=> switchAddTab('copy'));
 document.getElementById('addModeQuick').addEventListener('click', ()=> switchAddTab('quick'));
 
@@ -85,10 +89,12 @@ document.getElementById('addModeQuick').addEventListener('click', ()=> switchAdd
 // below; Übernehmen is wired separately where it copies entries, since it
 // doesn't navigate away and can add several entries in one tap (a whole meal).
 let undoToastTimer = null;
-function showUndoToast(count, onUndo){
+// `text` optionally overrides the default "Hinzugefügt" / "n Einträge
+// hinzugefügt" message (used e.g. by saved-meals.js for "Mahlzeit gespeichert")
+function showUndoToast(count, onUndo, text){
   const toastEl = document.getElementById('undoToast');
-  document.getElementById('undoToastText').textContent =
-    count > 1 ? `${count} ${t('entriesAddedSuffix')}` : t('entryAdded');
+  document.getElementById('undoToastText').textContent = text ||
+    (count > 1 ? `${count} ${t('entriesAddedSuffix')}` : t('entryAdded'));
 
   // Replacing the button swaps out any previous click listener in one go —
   // simpler than tracking/removing the old one by hand, and correct even if

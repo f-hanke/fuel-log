@@ -1,6 +1,6 @@
 // Bump this on every deploy so the cache below gets invalidated — otherwise
 // installed phones keep serving the old cached files forever.
-const CACHE_NAME = "fuellog-v68";
+const CACHE_NAME = "fuellog-v69";
 const ASSETS = [
   "./",
   "./index.html",
@@ -8,6 +8,7 @@ const ASSETS = [
   "./scripts/state.js",
   "./scripts/day.js",
   "./scripts/add.js",
+  "./scripts/saved-meals.js",
   "./scripts/week-month.js",
   "./scripts/weight.js",
   "./scripts/settings.js",
