@@ -4,6 +4,18 @@
 applyStaticTranslations();
 renderDay();
 
+// Tab bar: Woche/Monat/Gewicht open exactly like their summary cards on the
+// day view do (those handlers reset the period to the current one), so the
+// tabs just reuse them
+document.querySelectorAll('#tabBar .tab-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const tab = btn.getAttribute('data-tab');
+    if(tab === 'day'){ showView('day'); renderDay(); return; }
+    const card = { week: 'toggleWeek', month: 'toggleMonth', weight: 'toggleWeight' }[tab];
+    document.getElementById(card).click();
+  });
+});
+
 if ("serviceWorker" in navigator) {
   let swRegistration = null;
 

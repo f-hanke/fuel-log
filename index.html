@@ -7,12 +7,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Fuel Log">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#0F1613" id="themeColorMeta">
+<meta name="theme-color" content="#000000" id="themeColorMeta">
 <title>Fuel Log</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap">
 <link rel="stylesheet" href="styles.css">
 <script>
   // Applied inline (before styles.css paints) so a saved light-theme choice
@@ -21,7 +19,7 @@
     try{
       if(localStorage.getItem('fuellog:theme') === 'light'){
         document.documentElement.setAttribute('data-theme', 'light');
-        document.getElementById('themeColorMeta').setAttribute('content', '#E9ECE3');
+        document.getElementById('themeColorMeta').setAttribute('content', '#F2F2F7');
       }
     }catch(e){}
   })();
@@ -31,8 +29,15 @@
 <div class="wrap">
 
   <div class="topbar">
-    <div class="brand">Fuel Log<small data-i18n="brandSub">Ernährungstracker</small></div>
-    <button class="settings-toggle" id="settingsToggle" title="Settings">⚙️</button>
+    <h1 class="large-title" id="navTitle" data-i18n="tabDay">Tagebuch</h1>
+    <div class="nav-actions">
+      <button class="nav-icon-btn" id="settingsToggle" title="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+      <button class="nav-icon-btn primary" id="navAddBtn" title="Hinzufügen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </div>
   </div>
 
   <div class="daybar" id="datebar">
@@ -217,8 +222,6 @@
     </div>
   </div>
 
-  <button class="fab-add" id="fabAdd" title="Hinzufügen">+</button>
-
   <div id="weekView" class="week-panel hidden">
     <div class="datebar">
       <button id="prevWeek">‹</button>
@@ -283,10 +286,13 @@
   </div>
 
   <div id="addView" class="hidden">
-    <div class="datebar">
-      <button id="addBack">‹</button>
-      <div class="datelabel"><span data-i18n="sectionAdd">Eintrag hinzufügen</span></div>
-      <div class="spacer"></div>
+    <div class="navbar">
+      <button class="nav-back" id="addBack">
+        <svg viewBox="0 0 13 21" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2 2.5 10.5 11 19"/></svg>
+        <span data-i18n="back">Zurück</span>
+      </button>
+      <div class="nav-title" data-i18n="sectionAdd">Eintrag hinzufügen</div>
+      <div></div>
     </div>
 
     <div class="row">
@@ -373,7 +379,7 @@
 
 </div>
 
-<div class="modal-overlay hidden" id="deleteModal">
+<div class="modal-overlay alert hidden" id="deleteModal">
   <div class="modal-box">
     <div class="modal-title" data-i18n="deleteTitle">Eintrag löschen?</div>
     <div class="modal-text" id="deleteModalText"></div>
@@ -584,6 +590,27 @@
     </div>
   </div>
 </div>
+
+<!-- iOS-style tab bar for the four top-level pages; hidden on the add page,
+     which is a pushed page with its own back button -->
+<nav class="tabbar" id="tabBar">
+  <button class="tab-btn active" data-tab="day">
+    <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v8a3 3 0 0 0 3 3M5 3v6a3 3 0 0 0 3 3v11M11 3v6"/><path d="M19 23V3c-2.5 1.5-4 4.5-4 8v4h4"/></svg>
+    <span data-i18n="tabDay">Tagebuch</span>
+  </button>
+  <button class="tab-btn" data-tab="week">
+    <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 21V13M10 21V7M15 21v-9M20 21V4"/></svg>
+    <span data-i18n="showWeek">Woche</span>
+  </button>
+  <button class="tab-btn" data-tab="month">
+    <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="19" height="17" rx="3"/><path d="M3.5 10h19M8.5 3v4M17.5 3v4"/><circle cx="9" cy="15" r="0.6" fill="currentColor"/><circle cx="13" cy="15" r="0.6" fill="currentColor"/><circle cx="17" cy="15" r="0.6" fill="currentColor"/><circle cx="9" cy="18.5" r="0.6" fill="currentColor"/><circle cx="13" cy="18.5" r="0.6" fill="currentColor"/></svg>
+    <span data-i18n="showMonth">Monat</span>
+  </button>
+  <button class="tab-btn" data-tab="weight">
+    <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="19" height="19" rx="5"/><path d="M8.5 10a6 6 0 0 1 9 0"/><path d="M13 11.5l1.5-2.5"/></svg>
+    <span data-i18n="showWeight">Gewicht</span>
+  </button>
+</nav>
 
 <!-- A brief "Rückgängig" affordance shown after adding an entry from any of
      the four Eintrag-hinzufügen tabs — lives at the body root (not inside
