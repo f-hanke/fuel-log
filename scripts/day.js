@@ -82,6 +82,8 @@ function toggleMealGroup(category){
   const listEl = document.getElementById('mealList' + suffix);
   const header = document.querySelector(`.meal-group-header[data-category="${category}"]`);
   const nowHidden = listEl.classList.toggle('hidden');
+  // The meal's macro totals only show while it's open
+  document.getElementById('catMacros' + suffix).classList.toggle('hidden', nowHidden);
   header.querySelector('.group-chevron').textContent = nowHidden ? '▾' : '▴';
 }
 

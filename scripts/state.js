@@ -179,19 +179,16 @@ function fmtGramsShort(val){
   return v >= 10 ? String(Math.round(v)) : v.toLocaleString(undefined, { maximumFractionDigits: 1 });
 }
 // The macro line under an entry: optional amount (for entries that have
-// grams), then a colored dot + grams for protein, carbs and fat
+// grams), then protein / carbs / fat as "P 10 g  C 47 g  F 5.6 g"
 function macroChipsHtml(e){
   const amount = e.grams != null ? `<span class="mchip">${fmtMacro(e.grams)} g</span>` : '';
-  const chip = (cls, key, labelKey) =>
-    `<span class="mchip ${cls}" title="${t(labelKey)}"><i></i>${fmtGramsShort(e[key])} g</span>`;
-  return `<div class="macros mchips">${amount}${chip('p', 'protein', 'labelProtein')}${chip('c', 'carbs', 'labelCarbs')}${chip('f', 'fat', 'labelFat')}</div>`;
+  const chip = (letter, key) => `<span class="mchip">${letter} ${fmtGramsShort(e[key])} g</span>`;
+  return `<div class="macros mchips">${amount}${chip('P', 'protein')}${chip('C', 'carbs')}${chip('F', 'fat')}</div>`;
 }
-// A meal's total macros, written out with labels (this line doubles as the
-// legend for the dot colors in the entry rows underneath)
+// A meal's total macros, written out with their full names
 function macroTotalsHtml(totals){
-  const chip = (cls, key, labelKey) =>
-    `<span class="mchip ${cls}"><i></i>${t(labelKey)} <b>${fmtGramsShort(totals[key])} g</b></span>`;
-  return chip('p', 'protein', 'labelProtein') + chip('c', 'carbs', 'labelCarbs') + chip('f', 'fat', 'labelFat');
+  const chip = (labelKey, key) => `<span class="mchip">${t(labelKey)} ${fmtGramsShort(totals[key])} g</span>`;
+  return chip('labelProtein', 'protein') + chip('labelCarbs', 'carbs') + chip('labelFat', 'fat');
 }
 
 // Scales a normalized {kcal,protein,carbs,fat} per-100g object to a gram amount.

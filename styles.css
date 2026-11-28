@@ -228,16 +228,10 @@ button{font-family:inherit; letter-spacing:inherit;}
 .meal .macros{font-size:13px; color:var(--ink-dim); margin-top:2px;}
 .meal > div:first-child{min-width:0; flex:1;}
 
-/* Macro chips: a colored dot per macro (same colors as the rings at the
-   top: protein orange, carbs blue, fat red) followed by its grams. Each chip
-   stays on one line; when space runs out, whole chips wrap. */
+/* Macro line: plain secondary text, one piece per macro. Each piece stays
+   on one line; when space runs out, whole pieces wrap. */
 .mchips{display:flex; flex-wrap:wrap; gap:2px 12px; margin-top:3px; font-size:13px; color:var(--ink-dim);}
-.mchip{display:inline-flex; align-items:center; gap:5px; white-space:nowrap;}
-.mchip i{width:7px; height:7px; border-radius:50%; display:inline-block; flex-shrink:0;}
-.mchip.p i{background:var(--amber);}
-.mchip.c i{background:var(--blue);}
-.mchip.f i{background:var(--red);}
-.mchip b{font-weight:600; color:var(--ink);}
+.mchip{white-space:nowrap;}
 .meal .kcalval{font-size:17px; font-weight:600; margin-right:8px; white-space:nowrap;}
 .meal-right{display:flex; align-items:center; flex-shrink:0;}
 .del-btn, .edit-btn{
@@ -255,7 +249,7 @@ button{font-family:inherit; letter-spacing:inherit;}
 }
 .meal-group-header{
   display:flex; align-items:center; justify-content:space-between; gap:8px;
-  padding:12px 0 4px; cursor:pointer; min-height:44px;
+  padding:12px 0; cursor:pointer; min-height:44px;
 }
 .meal-group-header .cat-left{display:flex; align-items:center; gap:12px; min-width:0;}
 .meal-group-header .cat-name{font-size:17px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
@@ -275,8 +269,8 @@ button{font-family:inherit; letter-spacing:inherit;}
 .cat-add-btn:active, .quick-add-btn:active{opacity:0.6;}
 .quick-add-btn.copied{background:var(--lime); color:var(--on-tint); cursor:default;}
 /* Per-meal macro totals, under the header */
-.meal-macros{margin:0 0 10px 42px; font-size:13px; color:var(--ink-dim);}
-.meal-macros.mchips{margin-top:0; gap:4px 14px;}
+.meal-macros{margin:-6px 0 10px 42px; font-size:13px; color:var(--ink-dim);}
+.meal-macros.mchips{margin-top:0; gap:2px 14px;}
 #addView .meal-macros, #addView .meal-group-header .cat-left{margin-left:0;}
 
 /* List action row at the end of a group ("Als Mahlzeit speichern",
