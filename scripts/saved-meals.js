@@ -98,11 +98,10 @@ function renderSavedMeals(){
     meal.items.forEach((item, i) => {
       const row = document.createElement('div');
       row.className = 'meal';
-      const amount = item.grams != null ? ` · ${fmtMacro(item.grams)} g` : '';
       row.innerHTML = `
         <div>
           <div class="name">${escapeHtml(item.name || t('meal'))}</div>
-          <div class="macros">P ${fmtMacro(item.protein)}g · C ${fmtMacro(item.carbs)}g · F ${fmtMacro(item.fat)}g${amount}</div>
+          ${macroChipsHtml(item)}
         </div>
         <div class="meal-right">
           <span class="kcalval">${Math.round(item.kcal) || 0}</span>
