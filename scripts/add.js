@@ -702,7 +702,7 @@ function renderCopyResults(){
       row.innerHTML = `
         <div>
           <div class="name">${escapeHtml(e.name || t('meal'))}</div>
-          <div class="macros">P ${fmtMacro(e.protein)}g · C ${fmtMacro(e.carbs)}g · F ${fmtMacro(e.fat)}g</div>
+          ${macroChipsHtml(e)}
         </div>
         <div class="meal-right">
           <span class="kcalval">${Math.round(e.kcal) || 0}</span>

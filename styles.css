@@ -61,20 +61,30 @@
 /* iOS Safari's own gray tap overlay would briefly cover a button's real
    pressed/selected color, so it's turned off everywhere */
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
-html{overflow-x:hidden;}
+/* App-shell layout: the page itself never scrolls. <body> is a fixed,
+   full-height column (status-bar inset, then .wrap, then the tab bar), and
+   only .wrap scrolls. With a scrolling document instead, iOS home-screen apps
+   let content slide up under the clock, rubber-band the whole page, and leave
+   a black gap under a position:fixed tab bar on short pages (the month view). */
+html, body{height:100%; overscroll-behavior:none;}
+html{overflow:hidden;}
 body{
   margin:0; background:var(--bg); color:var(--ink);
   font-family:var(--font-body); font-size:17px; letter-spacing:-0.2px;
   font-variant-numeric:tabular-nums;
-  /* room for the tab bar at the bottom */
-  padding:0 0 calc(96px + env(safe-area-inset-bottom, 0px)) 0;
   -webkit-font-smoothing:antialiased;
-  overflow-x:hidden;
+  display:flex; flex-direction:column; overflow:hidden;
+  /* keeps everything below the status bar / Dynamic Island */
+  padding-top:env(safe-area-inset-top, 0px);
 }
 button{font-family:inherit; letter-spacing:inherit;}
-/* Standalone PWA mode draws right under the status bar, so the page starts
-   below the device's safe-area inset */
-.wrap{max-width:640px; margin:0 auto; padding:max(16px, env(safe-area-inset-top)) 16px 20px;}
+/* The one scrolling area. Content is centered at max 608px wide through the
+   side padding, so the scroll area itself still spans the full width. */
+.wrap{
+  flex:1 1 auto; min-height:0; width:100%;
+  overflow-x:hidden; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior-y:contain;
+  padding:12px max(16px, calc((100% - 608px) / 2)) calc(24px + env(safe-area-inset-bottom, 0px));
+}
 .hidden{display:none !important;}
 
 /* --- Navigation bar: large title + icon buttons (settings, add) --- */
@@ -98,7 +108,7 @@ button{font-family:inherit; letter-spacing:inherit;}
 
 /* --- Tab bar --- */
 .tabbar{
-  position:fixed; left:0; right:0; bottom:0; z-index:50;
+  flex:0 0 auto; position:relative; z-index:50;
   display:flex; justify-content:center;
   padding:6px 0 max(8px, env(safe-area-inset-bottom));
   background:var(--bar-bg);
@@ -214,6 +224,18 @@ button{font-family:inherit; letter-spacing:inherit;}
 }
 .meal .name{font-size:17px; font-weight:400;}
 .meal .macros{font-size:13px; color:var(--ink-dim); margin-top:2px;}
+.meal > div:first-child{min-width:0; flex:1;}
+
+/* Macro chips: a colored dot per macro (same colors as the rings at the
+   top: protein orange, carbs blue, fat red) followed by its grams. Each chip
+   stays on one line; when space runs out, whole chips wrap. */
+.mchips{display:flex; flex-wrap:wrap; gap:2px 12px; margin-top:3px; font-size:13px; color:var(--ink-dim);}
+.mchip{display:inline-flex; align-items:center; gap:5px; white-space:nowrap;}
+.mchip i{width:7px; height:7px; border-radius:50%; display:inline-block; flex-shrink:0;}
+.mchip.p i{background:var(--amber);}
+.mchip.c i{background:var(--blue);}
+.mchip.f i{background:var(--red);}
+.mchip b{font-weight:600; color:var(--ink);}
 .meal .kcalval{font-size:17px; font-weight:600; margin-right:8px; white-space:nowrap;}
 .meal-right{display:flex; align-items:center; flex-shrink:0;}
 .del-btn, .edit-btn{
@@ -252,6 +274,7 @@ button{font-family:inherit; letter-spacing:inherit;}
 .quick-add-btn.copied{background:var(--lime); color:var(--on-tint); cursor:default;}
 /* Per-meal macro totals, under the header */
 .meal-macros{margin:0 0 10px 42px; font-size:13px; color:var(--ink-dim);}
+.meal-macros.mchips{margin-top:0; gap:4px 14px;}
 #addView .meal-macros, #addView .meal-group-header .cat-left{margin-left:0;}
 
 /* List action row at the end of a group ("Als Mahlzeit speichern",

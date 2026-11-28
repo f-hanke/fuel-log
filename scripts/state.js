@@ -104,7 +104,7 @@ function showView(view){
   // All views share one page-level scroll; without this, switching views while
   // scrolled down (e.g. tapping "Gewicht" from partway down the day view) would
   // leave the new view starting at that same scroll offset instead of its top.
-  window.scrollTo(0, 0);
+  document.querySelector('.wrap').scrollTo(0, 0);
 }
 
 // Jump straight to a given day (used when tapping a row/cell in week or month view)
@@ -170,6 +170,28 @@ function pct(val, target){ return Math.max(0, Math.min(100, Math.round((val/targ
 // stays whole everywhere via Math.round, this is only for the gram macros
 function fmtMacro(val){
   return (Number(val) || 0).toLocaleString(undefined, { maximumFractionDigits: 2 });
+}
+
+// Short gram value for the macro chips: whole grams from 10 g up, one
+// decimal below that (0.4 g, 5.6 g, 47 g) — enough precision for a glance
+function fmtGramsShort(val){
+  const v = Number(val) || 0;
+  return v >= 10 ? String(Math.round(v)) : v.toLocaleString(undefined, { maximumFractionDigits: 1 });
+}
+// The macro line under an entry: optional amount (for entries that have
+// grams), then a colored dot + grams for protein, carbs and fat
+function macroChipsHtml(e){
+  const amount = e.grams != null ? `<span class="mchip">${fmtMacro(e.grams)} g</span>` : '';
+  const chip = (cls, key, labelKey) =>
+    `<span class="mchip ${cls}" title="${t(labelKey)}"><i></i>${fmtGramsShort(e[key])} g</span>`;
+  return `<div class="macros mchips">${amount}${chip('p', 'protein', 'labelProtein')}${chip('c', 'carbs', 'labelCarbs')}${chip('f', 'fat', 'labelFat')}</div>`;
+}
+// A meal's total macros, written out with labels (this line doubles as the
+// legend for the dot colors in the entry rows underneath)
+function macroTotalsHtml(totals){
+  const chip = (cls, key, labelKey) =>
+    `<span class="mchip ${cls}"><i></i>${t(labelKey)} <b>${fmtGramsShort(totals[key])} g</b></span>`;
+  return chip('p', 'protein', 'labelProtein') + chip('c', 'carbs', 'labelCarbs') + chip('f', 'fat', 'labelFat');
 }
 
 // Scales a normalized {kcal,protein,carbs,fat} per-100g object to a gram amount.

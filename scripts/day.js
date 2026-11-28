@@ -208,8 +208,9 @@ function renderMealGroup(category, entries){
   // Macro totals for this meal, shown small under the header (kcal is the
   // headline number, so the macros stay quiet next to it)
   const sum = (key) => entries.reduce((s, e) => s + (Number(e[key]) || 0), 0);
-  document.getElementById('catMacros' + suffix).textContent =
-    `P ${fmtMacro(sum('protein'))} g · C ${fmtMacro(sum('carbs'))} g · F ${fmtMacro(sum('fat'))} g`;
+  const macrosEl = document.getElementById('catMacros' + suffix);
+  macrosEl.classList.add('mchips');
+  macrosEl.innerHTML = macroTotalsHtml({ protein: sum('protein'), carbs: sum('carbs'), fat: sum('fat') });
 
   const ring = document.getElementById('catRing' + suffix);
   ring.style.strokeDasharray = CAT_RING_CIRCUMFERENCE;
@@ -223,7 +224,7 @@ function renderMealGroup(category, entries){
     row.innerHTML = `
       <div>
         <div class="name">${escapeHtml(e.name || t('meal'))}</div>
-        <div class="macros">P ${fmtMacro(e.protein)}g · C ${fmtMacro(e.carbs)}g · F ${fmtMacro(e.fat)}g</div>
+        ${macroChipsHtml(e)}
       </div>
       <div class="meal-right">
         <span class="kcalval">${Math.round(e.kcal)||0}</span>
