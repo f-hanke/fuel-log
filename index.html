@@ -23,6 +23,31 @@
       }
     }catch(e){}
   })();
+
+  // Real app height. In a home-screen app that draws under the status bar
+  // (black-translucent), iOS reports the window as shorter than the screen by
+  // the status-bar height, so a "100%" tall layout stops short and leaves a
+  // black band under the tab bar. A home-screen app always fills the whole
+  // screen, so there the screen size is used instead. --vh-gap is how far the
+  // real bottom edge lies below the reported one (for fixed-position bits).
+  (function(){
+    function setAppHeight(){
+      var h = window.innerHeight;
+      var standalone = window.navigator.standalone ||
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+      if(standalone){
+        var portrait = window.innerWidth < window.innerHeight;
+        var screenH = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+        h = Math.max(h, screenH);
+      }
+      var root = document.documentElement.style;
+      root.setProperty('--app-h', h + 'px');
+      root.setProperty('--vh-gap', (h - window.innerHeight) + 'px');
+    }
+    setAppHeight();
+    window.addEventListener('resize', setAppHeight);
+    window.addEventListener('orientationchange', function(){ setTimeout(setAppHeight, 300); });
+  })();
 </script>
 </head>
 <body>
