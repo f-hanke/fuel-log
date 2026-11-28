@@ -66,7 +66,7 @@
    only .wrap scrolls. With a scrolling document instead, iOS home-screen apps
    let content slide up under the clock, rubber-band the whole page, and leave
    a black gap under a position:fixed tab bar on short pages (the month view). */
-html, body{height:100%; overscroll-behavior:none;}
+html, body{height:var(--app-h, 100%); overscroll-behavior:none;}
 html{overflow:hidden;}
 body{
   margin:0; background:var(--bg); color:var(--ink);
@@ -74,6 +74,8 @@ body{
   font-variant-numeric:tabular-nums;
   -webkit-font-smoothing:antialiased;
   display:flex; flex-direction:column; overflow:hidden;
+  /* pinned, so iOS can never scroll or bounce the frame itself */
+  position:fixed; top:0; left:0; right:0;
   /* keeps everything below the status bar / Dynamic Island */
   padding-top:env(safe-area-inset-top, 0px);
 }
@@ -481,7 +483,7 @@ label.mini{display:block; font-size:13px; color:var(--ink-dim); margin:0 0 6px 4
 
 /* --- Undo HUD: a floating capsule above the tab bar --- */
 .undo-toast{
-  position:fixed; left:50%; bottom:calc(76px + env(safe-area-inset-bottom));
+  position:fixed; left:50%; bottom:calc(76px + env(safe-area-inset-bottom) - var(--vh-gap, 0px));
   transform:translate(-50%, 12px); opacity:0; pointer-events:none;
   display:flex; align-items:center; gap:18px; max-width:calc(100% - 32px);
   background:var(--hud-bg); color:var(--ink); border-radius:14px; padding:12px 14px 12px 18px;
@@ -499,7 +501,9 @@ label.mini{display:block; font-size:13px; color:var(--ink-dim); margin:0 0 6px 4
 
 /* --- Sheets (edit, weight, settings, save meal): slide up from the bottom --- */
 .modal-overlay{
-  position:fixed; inset:0; background:rgba(0,0,0,0.4);
+  /* full real screen height (see --app-h in index.html), so sheets sit on
+     the actual bottom edge */
+  position:fixed; top:0; left:0; right:0; height:var(--app-h, 100%); background:rgba(0,0,0,0.4);
   display:flex; align-items:flex-end; justify-content:center;
   padding:0; z-index:100; animation:overlay-in 0.25s ease;
 }
