@@ -59,9 +59,6 @@
       <button class="nav-icon-btn" id="settingsToggle" title="Settings">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       </button>
-      <button class="nav-icon-btn primary" id="navAddBtn" title="Hinzufügen">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-      </button>
     </div>
   </div>
 
@@ -316,11 +313,11 @@
         <svg viewBox="0 0 13 21" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2 2.5 10.5 11 19"/></svg>
         <span data-i18n="back">Zurück</span>
       </button>
-      <div class="nav-title" data-i18n="sectionAdd">Eintrag hinzufügen</div>
+      <div class="nav-title" id="addNavTitle" data-i18n="sectionAdd">Eintrag hinzufügen</div>
       <div></div>
     </div>
 
-    <div class="row">
+    <div class="row" id="addCategoryRow">
       <select id="addCategory" class="category-select">
         <option value="breakfast" data-i18n="catBreakfast">Frühstück</option>
         <option value="lunch" data-i18n="catLunch">Mittag</option>
@@ -356,6 +353,7 @@
     </div>
 
     <div id="addMealsTab" class="hidden">
+      <button class="add-submit tinted" id="newMealBtn" data-i18n="newMealBtn">Neue Mahlzeit</button>
       <div id="mealsResults"></div>
     </div>
 
@@ -400,6 +398,24 @@
       </div>
       <button class="add-submit" id="addConfirmBtn" data-i18n="addBtn">Hinzufügen</button>
     </div>
+  </div>
+
+  <!-- Meal editor (saved-meals.js): a pushed page like the add page -->
+  <div id="mealEditView" class="hidden">
+    <div class="navbar">
+      <button class="nav-text-btn" id="mealEditCancel" data-i18n="cancel">Abbrechen</button>
+      <div class="nav-title" id="mealEditTitle">Neue Mahlzeit</div>
+      <button class="nav-text-btn strong" id="mealEditSave" data-i18n="save">Speichern</button>
+    </div>
+    <div class="row">
+      <input type="text" class="name-input" id="mealEditName" data-i18n-placeholder="mealNamePlaceholder">
+    </div>
+    <div class="meal-group meal-edit-card">
+      <div class="meal-edit-summary mchips" id="mealEditSummary"></div>
+      <div id="mealEditItems"></div>
+      <button class="meal-text-btn" id="mealEditAddFood" data-i18n="addFoodBtn">Lebensmittel hinzufügen</button>
+    </div>
+    <button class="add-submit destructive hidden" id="mealEditDelete" data-i18n="mealDelete">Mahlzeit löschen</button>
   </div>
 
 </div>
@@ -463,20 +479,6 @@
     <div class="modal-actions">
       <button class="modal-btn-cancel" id="editCancelBtn" data-i18n="cancel">Abbrechen</button>
       <button class="modal-btn-confirm modal-btn-save" id="editSaveBtn" data-i18n="save">Speichern</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal-overlay hidden" id="saveMealModal">
-  <div class="modal-box">
-    <div class="modal-title" data-i18n="saveMealTitle">Mahlzeit speichern</div>
-    <div class="modal-text" id="saveMealText"></div>
-    <div class="row">
-      <input type="text" class="name-input" id="saveMealName" data-i18n-placeholder="saveMealPlaceholder">
-    </div>
-    <div class="modal-actions">
-      <button class="modal-btn-cancel" id="saveMealCancelBtn" data-i18n="cancel">Abbrechen</button>
-      <button class="modal-btn-confirm modal-btn-save" id="saveMealConfirmBtn" data-i18n="save">Speichern</button>
     </div>
   </div>
 </div>
@@ -626,6 +628,9 @@
   <button class="tab-btn" data-tab="week">
     <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 21V13M10 21V7M15 21v-9M20 21V4"/></svg>
     <span data-i18n="showWeek">Woche</span>
+  </button>
+  <button class="tab-add" id="tabAddBtn" title="Hinzufügen" aria-label="Hinzufügen">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
   </button>
   <button class="tab-btn" data-tab="month">
     <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="19" height="17" rx="3"/><path d="M3.5 10h19M8.5 3v4M17.5 3v4"/><circle cx="9" cy="15" r="0.6" fill="currentColor"/><circle cx="13" cy="15" r="0.6" fill="currentColor"/><circle cx="17" cy="15" r="0.6" fill="currentColor"/><circle cx="9" cy="18.5" r="0.6" fill="currentColor"/><circle cx="13" cy="18.5" r="0.6" fill="currentColor"/></svg>

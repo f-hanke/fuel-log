@@ -246,14 +246,6 @@ function renderMealGroup(category, entries){
       openDeleteModal(Number(btn.getAttribute('data-idx')));
     });
   });
-  // Snapshot this meal's entries as a reusable saved meal (saved-meals.js)
-  if(entries.length > 0){
-    const saveBtn = document.createElement('button');
-    saveBtn.className = 'meal-text-btn';
-    saveBtn.textContent = t('saveMealBtn');
-    saveBtn.addEventListener('click', () => openSaveMealModal(category));
-    listEl.appendChild(saveBtn);
-  }
 }
 
 let pendingDeleteIdx = null;

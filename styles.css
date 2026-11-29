@@ -105,7 +105,6 @@ button{font-family:inherit; letter-spacing:inherit;}
   display:flex; align-items:center; justify-content:center;
 }
 .nav-icon-btn svg{width:20px; height:20px;}
-.nav-icon-btn.primary{background:var(--lime); color:var(--on-tint);}
 .nav-icon-btn:active{opacity:0.6;}
 
 /* --- Tab bar --- */
@@ -124,6 +123,15 @@ button{font-family:inherit; letter-spacing:inherit;}
 }
 .tab-btn svg{width:26px; height:26px;}
 .tab-btn.active{color:var(--lime);}
+/* The round green + in the middle of the tab bar: opens the add page */
+.tab-add{
+  flex:0 0 auto; align-self:center; width:50px; height:50px; margin:0 4px; padding:0;
+  border:none; border-radius:50%; cursor:pointer;
+  background:var(--lime); color:var(--on-tint);
+  display:flex; align-items:center; justify-content:center;
+}
+.tab-add svg{width:24px; height:24px;}
+.tab-add:active{opacity:0.75;}
 
 /* --- Pushed page nav bar (add page): "‹ Zurück" + centered title --- */
 .navbar{
@@ -555,3 +563,25 @@ label.mini{display:block; font-size:13px; color:var(--ink-dim); margin:0 0 6px 4
 }
 .modal-overlay.alert .modal-btn-cancel{color:var(--lime); border-right:0.5px solid var(--line);}
 .modal-overlay.alert .modal-btn-confirm{color:var(--red); font-weight:600;}
+
+/* Text buttons in a pushed page's nav bar (meal editor: Abbrechen / Speichern) */
+.nav-text-btn{
+  background:none; border:none; color:var(--lime); font-size:17px; cursor:pointer;
+  padding:8px 0; justify-self:start;
+}
+.nav-text-btn.strong{font-weight:600; justify-self:end;}
+.nav-text-btn:disabled{color:var(--ink-3); cursor:default;}
+.nav-text-btn:active:not(:disabled){opacity:0.5;}
+
+/* Tinted (secondary) and destructive variants of the filled button */
+.add-submit.tinted{background:rgba(var(--lime-rgb),0.16); color:var(--lime); margin:0 0 14px;}
+.add-submit.destructive{background:var(--fill); color:var(--red); margin-top:20px;}
+
+/* Meal editor: one card with the totals, the foods and the add row */
+.meal-edit-card{padding-top:12px;}
+.meal-edit-summary{margin:0 0 12px; gap:2px 14px;}
+.meal-edit-summary:empty{display:none;}
+.meal-edit-card .search-hint{padding:18px 8px; border-top:0.5px solid var(--line);}
+.grams-inline{display:inline-flex; align-items:center; gap:6px; margin-top:6px; font-size:15px; color:var(--ink-dim);}
+.grams-inline input{width:84px; min-height:34px; padding:6px 10px; font-size:16px; background:var(--bg-panel-2);}
+:root[data-theme="light"] .grams-inline input{background:#F2F2F7;}
