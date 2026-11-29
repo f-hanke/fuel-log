@@ -638,3 +638,19 @@ label.mini{display:block; font-size:13px; color:var(--ink-dim); margin:0 0 6px 4
 .photo-result-head .name-input{flex:1; min-width:0;}
 #photoPortion{margin:6px 0 10px;}
 .photo-note{font-size:13px; line-height:1.35; color:var(--ink-dim); margin-bottom:14px;}
+
+/* --- Top-Quellen (week/month view): plain text, one neutral bar per row --- */
+.top-list .top-row{
+  display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:12px; row-gap:6px;
+  align-items:baseline; padding:11px 0; border-top:0.5px solid var(--line);
+}
+.top-list .top-row:first-child{border-top:none;}
+.top-name{display:flex; align-items:baseline; gap:8px; min-width:0; font-size:17px;}
+.top-name .name{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.top-count{font-size:13px; color:var(--ink-dim); flex-shrink:0;}
+.top-value{font-size:15px; color:var(--ink-dim); white-space:nowrap;}
+.top-bar{grid-column:1 / -1; height:4px; border-radius:2px; background:var(--fill); overflow:hidden;}
+.top-bar div{height:100%; border-radius:2px; background:var(--ink-dim);}
+.top-rest .top-name{color:var(--ink-dim); font-size:15px;}
+.top-empty{padding:14px 0; font-size:15px; color:var(--ink-dim);}
+.top-sources .top-metric{margin-bottom:10px;}
