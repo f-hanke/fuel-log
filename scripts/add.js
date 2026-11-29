@@ -32,6 +32,7 @@ function defaultCategoryByTime(){
 // Opens the add page pre-set to the given category, always starting on the
 // search tab with all four tabs reset to a blank state
 function openAddPage(category){
+  setPickMode(null);
   document.getElementById('addCategory').value = category;
   switchAddTab('search');
   resetSearchTab();
@@ -42,7 +43,31 @@ function openAddPage(category){
   showView('add');
 }
 
-document.getElementById('navAddBtn').addEventListener('click', ()=>{
+// --- Pick mode: the add page as a food picker for the meal editor
+// (saved-meals.js). Suche/Scan/Manuell work as usual, but the chosen food is
+// handed to pick.onPick instead of being logged for the day; the category
+// picker and the Mahlzeiten/Kopieren tabs are hidden since they don't apply.
+let pick = null;
+function setPickMode(p){
+  pick = p;
+  const on = !!p;
+  document.getElementById('addCategoryRow').classList.toggle('hidden', on);
+  document.getElementById('addModeMeals').classList.toggle('hidden', on);
+  document.getElementById('addModeCopy').classList.toggle('hidden', on);
+  const title = document.getElementById('addNavTitle');
+  title.setAttribute('data-i18n', on ? 'addFoodBtn' : 'sectionAdd');
+  title.textContent = t(on ? 'addFoodBtn' : 'sectionAdd');
+}
+function openFoodPicker(p){
+  setPickMode(p);
+  switchAddTab('search');
+  resetSearchTab();
+  resetBarcodeTab();
+  resetQuickTab();
+  showView('add');
+}
+
+document.getElementById('tabAddBtn').addEventListener('click', ()=>{
   openAddPage(defaultCategoryByTime());
 });
 // Tapping a meal's own + opens the add page pre-set to that category;
@@ -59,6 +84,12 @@ document.querySelectorAll('.meal-group-header').forEach((header)=>{
 });
 document.getElementById('addBack').addEventListener('click', ()=>{
   stopScan();
+  if(pick){
+    const { onCancel } = pick;
+    setPickMode(null);
+    onCancel();
+    return;
+  }
   showView('day');
   // Übernehmen can silently add several entries while this page stays open
   // (see copyEntryToToday) — always refresh so none of that is stale once back
@@ -140,6 +171,13 @@ function undoAddedEntries(indices, markedBtns){
 
 // Shared by Suche/Barcode/Schnelleingabe: append the finished entry, persist, and return to the day view
 async function addEntry(entry){
+  if(pick){
+    const { onPick } = pick;
+    setPickMode(null);
+    stopScan();
+    onPick(entry);
+    return;
+  }
   const full = { category: document.getElementById('addCategory').value, ...entry };
   const idx = currentEntries.length;
   currentEntries.push(full);

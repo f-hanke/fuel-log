@@ -89,15 +89,17 @@ function showView(view){
   document.getElementById('monthView').classList.toggle('hidden', view !== 'month');
   document.getElementById('weightView').classList.toggle('hidden', view !== 'weight');
   document.getElementById('addView').classList.toggle('hidden', view !== 'add');
+  document.getElementById('mealEditView').classList.toggle('hidden', view !== 'mealEdit');
   // Nav bar title + tab bar follow the visible page; the add page is a pushed
   // page with its own back button, so it hides both
   const titleKey = { week: 'showWeek', month: 'showMonth', weight: 'showWeight' }[view] || 'tabDay';
   const titleEl = document.getElementById('navTitle');
   titleEl.setAttribute('data-i18n', titleKey);
   titleEl.textContent = t(titleKey);
-  document.querySelector('.topbar').classList.toggle('hidden', view === 'add');
-  document.getElementById('navAddBtn').classList.toggle('hidden', view !== 'day');
-  document.getElementById('tabBar').classList.toggle('hidden', view === 'add');
+  // the add page and the meal editor are pushed pages with their own nav bar
+  const pushed = view === 'add' || view === 'mealEdit';
+  document.querySelector('.topbar').classList.toggle('hidden', pushed);
+  document.getElementById('tabBar').classList.toggle('hidden', pushed);
   document.querySelectorAll('#tabBar .tab-btn').forEach((btn) => {
     btn.classList.toggle('active', btn.getAttribute('data-tab') === view);
   });

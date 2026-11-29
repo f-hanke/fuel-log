@@ -1,11 +1,14 @@
-// Saved meals: a named set of entries (e.g. "My usual breakfast") that can be
+// Saved meals: a named set of foods (e.g. "My usual breakfast") that can be
 // logged again in one tap.
-//  - Created from the day view: each expanded meal group ends with a
-//    "save as meal" button, which snapshots that group's current entries.
-//  - Used from the add page's Mahlzeiten tab: each saved meal is a group like
-//    in Übernehmen — + logs the whole meal, or expand it to log single items.
+//  - Mahlzeiten tab on the add page: lists the saved meals. + logs a whole
+//    meal; expanding one shows its foods (each can be logged on its own) and
+//    a "Mahlzeit bearbeiten" row. "Neue Mahlzeit" at the top creates one.
+//  - Meal editor (#mealEditView): name, the foods with editable grams, remove
+//    a food, add foods, delete the meal. Adding a food opens the add page in
+//    "pick mode" (see openFoodPicker in add.js): Suche/Scan/Manuell then hand
+//    the chosen food back to the editor instead of logging it for the day.
 // Items are stored exactly like day entries (minus `category`), so product
-// entries keep their grams/per100 and stay amount-editable after logging.
+// foods keep their grams/per100 and stay amount-editable after logging.
 // Stored under fuellog:savedMeals, which export/import picks up automatically
 // (settings.js backs up every fuellog: key).
 
@@ -25,44 +28,9 @@ function mealItemOf(entry){
   const { category, idx, ...rest } = entry;
   return rest;
 }
-
-// --- Save modal (opened from the day view's per-meal button) ---
-let pendingSaveItems = null;
-
-function openSaveMealModal(category){
-  pendingSaveItems = currentEntries.filter((e) => categoryOf(e) === category).map(mealItemOf);
-  if(pendingSaveItems.length === 0) return;
-  const kcal = pendingSaveItems.reduce((s, e) => s + (Number(e.kcal) || 0), 0);
-  document.getElementById('saveMealText').textContent =
-    `${pendingSaveItems.length} ${t('mealItemsWord')} · ${Math.round(kcal)} kcal`;
-  const nameInput = document.getElementById('saveMealName');
-  nameInput.value = t(CATEGORY_LABEL_KEYS[category]);
-  document.getElementById('saveMealModal').classList.remove('hidden');
-  nameInput.focus();
-  nameInput.select();
+function newMealId(){
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 }
-function closeSaveMealModal(){
-  pendingSaveItems = null;
-  document.getElementById('saveMealModal').classList.add('hidden');
-}
-async function confirmSaveMeal(){
-  const name = document.getElementById('saveMealName').value.trim();
-  if(!name || !pendingSaveItems) return;
-  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  storeSavedMeals([{ id, name, items: pendingSaveItems }, ...loadSavedMeals()]);
-  closeSaveMealModal();
-  showUndoToast(1, async () => {
-    storeSavedMeals(loadSavedMeals().filter((m) => m.id !== id));
-  }, t('mealSaved'));
-}
-document.getElementById('saveMealCancelBtn').addEventListener('click', closeSaveMealModal);
-document.getElementById('saveMealConfirmBtn').addEventListener('click', confirmSaveMeal);
-document.getElementById('saveMealName').addEventListener('keydown', (e) => {
-  if(e.key === 'Enter'){ e.preventDefault(); confirmSaveMeal(); }
-});
-document.getElementById('saveMealModal').addEventListener('click', (e) => {
-  if(e.target.id === 'saveMealModal') closeSaveMealModal();
-});
 
 // --- Mahlzeiten tab on the add page ---
 function resetMealsTab(){
@@ -110,11 +78,11 @@ function renderSavedMeals(){
       `;
       itemsEl.appendChild(row);
     });
-    const delBtn = document.createElement('button');
-    delBtn.className = 'meal-text-btn danger saved-meal-delete';
-    delBtn.setAttribute('data-id', meal.id);
-    delBtn.textContent = t('mealDelete');
-    itemsEl.appendChild(delBtn);
+    const editBtn = document.createElement('button');
+    editBtn.className = 'meal-text-btn saved-meal-edit';
+    editBtn.setAttribute('data-id', meal.id);
+    editBtn.textContent = t('editMealTitle');
+    itemsEl.appendChild(editBtn);
     resultsEl.appendChild(group);
   });
 }
@@ -133,6 +101,8 @@ async function logMealItems(items){
   showUndoToast(pushedIdxs.length, undoAddedEntries(pushedIdxs));
 }
 
+document.getElementById('newMealBtn').addEventListener('click', () => openMealEditor(null));
+
 document.getElementById('mealsResults').addEventListener('click', async (e) => {
   const findMeal = (id) => loadSavedMeals().find((m) => m.id === id);
 
@@ -146,21 +116,13 @@ document.getElementById('mealsResults').addEventListener('click', async (e) => {
   const mealBtn = e.target.closest('.saved-meal-add');
   if(mealBtn){
     const meal = findMeal(mealBtn.getAttribute('data-id'));
-    if(meal) await logMealItems(meal.items);
+    if(meal && meal.items.length) await logMealItems(meal.items);
     return;
   }
-  // Delete takes two taps: the first arms it (label turns into a question),
-  // the second actually removes the meal
-  const delBtn = e.target.closest('.saved-meal-delete');
-  if(delBtn){
-    if(!delBtn.classList.contains('armed')){
-      delBtn.classList.add('armed');
-      delBtn.textContent = t('mealDeleteConfirm');
-      return;
-    }
-    const id = delBtn.getAttribute('data-id');
-    storeSavedMeals(loadSavedMeals().filter((m) => m.id !== id));
-    renderSavedMeals();
+  const editBtn = e.target.closest('.saved-meal-edit');
+  if(editBtn){
+    const meal = findMeal(editBtn.getAttribute('data-id'));
+    if(meal) openMealEditor(meal);
     return;
   }
   const toggle = e.target.closest('.saved-meal-toggle');
@@ -170,4 +132,139 @@ document.getElementById('mealsResults').addEventListener('click', async (e) => {
     const nowHidden = itemsEl.classList.toggle('hidden');
     toggle.querySelector('.group-chevron').textContent = nowHidden ? '▾' : '▴';
   }
+});
+
+// --- Meal editor ---
+// mealDraft is a working copy; nothing is stored until Speichern. It lives on
+// while the food picker is open, so foods picked there land in the same draft.
+let mealDraft = null;
+
+function openMealEditor(meal){
+  mealDraft = meal
+    ? JSON.parse(JSON.stringify(meal))
+    : { id: null, name: '', items: [] };
+  document.getElementById('mealEditName').value = mealDraft.name;
+  showMealEditor();
+}
+
+// (Re)shows the editor for the current draft — also the way back from the
+// food picker
+function showMealEditor(){
+  document.getElementById('mealEditTitle').textContent = t(mealDraft.id ? 'editMealTitle' : 'newMealTitle');
+  const delBtn = document.getElementById('mealEditDelete');
+  delBtn.classList.toggle('hidden', !mealDraft.id);
+  delBtn.classList.remove('armed');
+  delBtn.textContent = t('mealDelete');
+  renderMealEditItems();
+  showView('mealEdit');
+}
+
+// Leaves the editor for the Mahlzeiten tab of the add page it came from
+function closeMealEditor(){
+  mealDraft = null;
+  showView('add');
+  switchAddTab('meals');
+  renderSavedMeals();
+}
+
+function renderMealEditItems(){
+  const listEl = document.getElementById('mealEditItems');
+  if(mealDraft.items.length === 0){
+    listEl.innerHTML = `<div class="search-hint">${t('mealEditEmpty')}</div>`;
+  } else {
+    listEl.innerHTML = mealDraft.items.map((item, i) => `
+      <div class="meal edit-item" data-item="${i}">
+        <div>
+          <div class="name">${escapeHtml(item.name || t('meal'))}</div>
+          ${isProductEntry(item) ? `
+            <label class="grams-inline">
+              <input type="number" class="edit-item-grams" data-item="${i}" value="${item.grams}" min="1" inputmode="decimal">
+              <span>g</span>
+            </label>` : ''}
+          <div class="edit-item-macros">${macroChipsHtml({ ...item, grams: null })}</div>
+        </div>
+        <div class="meal-right">
+          <span class="kcalval edit-item-kcal">${Math.round(item.kcal) || 0}</span>
+          <button class="del-btn edit-item-remove" data-item="${i}" title="${t('deleteTooltip')}">✕</button>
+        </div>
+      </div>`).join('');
+  }
+  updateMealEditSummary();
+}
+
+// The totals line and whether Speichern is possible (needs a name and at
+// least one food)
+function updateMealEditSummary(){
+  const totals = sumEntries(mealDraft.items);
+  document.getElementById('mealEditSummary').innerHTML = mealDraft.items.length
+    ? `<span class="mchip">${mealDraft.items.length} ${t('mealItemsWord')}</span><span class="mchip">${Math.round(totals.kcal)} kcal</span>${macroTotalsHtml(totals)}`
+    : '';
+  const name = document.getElementById('mealEditName').value.trim();
+  document.getElementById('mealEditSave').disabled = !name || mealDraft.items.length === 0;
+}
+
+const mealEditItemsEl = document.getElementById('mealEditItems');
+// Changing grams rescales that food from its per-100 g values. Only that
+// row's numbers are updated (not a full re-render), so the field keeps focus
+// while typing.
+mealEditItemsEl.addEventListener('input', (e) => {
+  const input = e.target.closest('.edit-item-grams');
+  if(!input) return;
+  const i = Number(input.getAttribute('data-item'));
+  const item = mealDraft.items[i];
+  const grams = Number(input.value) || 0;
+  Object.assign(item, { grams }, scaleFromPer100(item.per100, grams));
+  const row = mealEditItemsEl.querySelector(`.edit-item[data-item="${i}"]`);
+  row.querySelector('.edit-item-kcal').textContent = Math.round(item.kcal) || 0;
+  row.querySelector('.edit-item-macros').innerHTML = macroChipsHtml({ ...item, grams: null });
+  updateMealEditSummary();
+});
+mealEditItemsEl.addEventListener('click', (e) => {
+  const removeBtn = e.target.closest('.edit-item-remove');
+  if(!removeBtn) return;
+  mealDraft.items.splice(Number(removeBtn.getAttribute('data-item')), 1);
+  renderMealEditItems();
+});
+
+document.getElementById('mealEditName').addEventListener('input', () => {
+  mealDraft.name = document.getElementById('mealEditName').value;
+  updateMealEditSummary();
+});
+
+document.getElementById('mealEditAddFood').addEventListener('click', () => {
+  openFoodPicker({
+    onPick: (entry) => {
+      mealDraft.items.push(mealItemOf(entry));
+      showMealEditor();
+    },
+    onCancel: showMealEditor,
+  });
+});
+
+document.getElementById('mealEditCancel').addEventListener('click', closeMealEditor);
+
+document.getElementById('mealEditSave').addEventListener('click', () => {
+  const name = document.getElementById('mealEditName').value.trim();
+  // A food whose grams were cleared to 0 is dropped rather than saved as nothing
+  const items = mealDraft.items.filter((item) => !isProductEntry(item) || item.grams > 0);
+  if(!name || items.length === 0) return;
+  const meal = { id: mealDraft.id || newMealId(), name, items };
+  const list = loadSavedMeals();
+  const idx = list.findIndex((m) => m.id === meal.id);
+  if(idx >= 0) list[idx] = meal; else list.unshift(meal);
+  storeSavedMeals(list);
+  closeMealEditor();
+});
+
+// Delete takes two taps: the first arms it (label turns into a question),
+// the second removes the meal
+document.getElementById('mealEditDelete').addEventListener('click', () => {
+  const btn = document.getElementById('mealEditDelete');
+  if(!btn.classList.contains('armed')){
+    btn.classList.add('armed');
+    btn.textContent = t('mealDeleteConfirm');
+    return;
+  }
+  storeSavedMeals(loadSavedMeals().filter((m) => m.id !== mealDraft.id));
+  closeMealEditor();
 });
