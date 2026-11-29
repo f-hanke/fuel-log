@@ -52,7 +52,6 @@ const TRANSLATIONS_DE = {
   photoError: 'Schätzung fehlgeschlagen. Bitte versuche es erneut.', photoNotFood: 'Auf dem Foto wurde kein Essen erkannt.',
   photoCameraError: 'Kamera nicht verfügbar. Wähle ein Foto aus deiner Galerie.', photoResultTitle: 'Geschätzt',
   photoRetake: 'Neues Foto', photoSend: 'Schätzen',
-  topSourcesTitle: 'Top-Quellen', topSourcesRest: 'Alles andere', topSourcesNone: 'Keine Werte in diesem Zeitraum.',
   photoPortion: 'Portion', photoNote: 'Geschätzt aus dem Foto. Passe die Werte bei Bedarf an.',
   calcLabel: 'Ziele berechnen', calcWeight: 'Gewicht kg', calcHeight: 'Größe cm', calcAge: 'Alter',
   calcGender: 'Geschlecht', genderM: 'Männlich', genderF: 'Weiblich', calcActivity: 'Aktivität',
