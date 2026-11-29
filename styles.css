@@ -34,29 +34,6 @@
   --font-display: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
   --font-mono: var(--font-body);
 }
-:root[data-theme="light"]{
-  --bg: #F2F2F7;
-  --bg-panel: #FFFFFF;
-  --bg-panel-2: #F2F2F7;
-  --sheet-bg: #F2F2F7;
-  --field: #FFFFFF;
-  --field-elevated: #FFFFFF;
-  --fill: rgba(118,118,128,0.12);
-  --seg-selected: #FFFFFF;
-  --line: rgba(60,60,67,0.2);
-  --ink: #000000;
-  --ink-dim: rgba(60,60,67,0.6);
-  --ink-3: rgba(60,60,67,0.3);
-  /* Accessible (darker) variants of systemGreen/Orange/Red — the standard
-     light-mode ones are too faint as text or as a button fill on white */
-  --lime: #248A3D;   --lime-rgb: 36,138,61;   --lime-dim: rgba(36,138,61,0.5);
-  --on-tint: #FFFFFF;
-  --amber: #C93400;  --amber-rgb: 201,52,0;
-  --blue: #0040DD;   --blue-rgb: 0,64,221;
-  --red: #D70015;    --red-rgb: 215,0,21;
-  --bar-bg: rgba(249,249,249,0.85);
-  --hud-bg: rgba(255,255,255,0.96);
-}
 
 /* iOS Safari's own gray tap overlay would briefly cover a button's real
    pressed/selected color, so it's turned off everywhere */
@@ -391,7 +368,6 @@ label.mini{display:block; font-size:13px; color:var(--ink-dim); margin:0 0 6px 4
 .search-result-detail{background:var(--bg-panel); border-radius:12px; padding:4px 16px 16px; margin:-4px 0 10px;}
 .search-result-detail .row{margin:8px 0 10px;}
 .search-result-detail input, .search-result-detail select{background:var(--bg-panel-2);}
-:root[data-theme="light"] .search-result-detail input, :root[data-theme="light"] .search-result-detail select{background:#F2F2F7;}
 .detail-macros{font-size:13px; color:var(--ink-dim); margin-bottom:12px;}
 #scannerWrap{margin-top:10px;}
 #scannerVideo{width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:14px; background:#000; display:block; margin-bottom:10px;}
@@ -584,4 +560,31 @@ label.mini{display:block; font-size:13px; color:var(--ink-dim); margin:0 0 6px 4
 .meal-edit-card .search-hint{padding:18px 8px; border-top:0.5px solid var(--line);}
 .grams-inline{display:inline-flex; align-items:center; gap:6px; margin-top:6px; font-size:15px; color:var(--ink-dim);}
 .grams-inline input{width:84px; min-height:34px; padding:6px 10px; font-size:16px; background:var(--bg-panel-2);}
-:root[data-theme="light"] .grams-inline input{background:#F2F2F7;}
+
+/* Swipe rows (day view entries): the row content slides left over a red
+   "Löschen" button. The row spans the card's full width (negative margin),
+   with an inset hairline on top like an iOS list separator. */
+.meal-group .swipe-row{position:relative; overflow:hidden; margin:0 -16px;}
+.meal-group .swipe-row::before{
+  content:''; position:absolute; top:0; left:16px; right:0; z-index:2;
+  border-top:0.5px solid var(--line); pointer-events:none;
+}
+.swipe-delete{
+  position:absolute; top:0; right:0; bottom:0; width:88px;
+  border:none; background:var(--red); color:#FFFFFF; font-size:15px; font-weight:500; cursor:pointer;
+}
+.meal-group .swipe-content{
+  position:relative; z-index:1; border-top:none; padding:11px 16px;
+  background:var(--bg-panel); touch-action:pan-y; cursor:pointer;
+  transition:transform 0.25s ease;
+  -webkit-user-select:none; user-select:none;
+}
+.meal-group .swipe-content.dragging{transition:none;}
+.meal-group .swipe-content:active{background:var(--bg-panel-2);}
+
+/* "Eintrag löschen" at the bottom of the edit sheet */
+.sheet-delete-btn{
+  display:block; width:100%; margin-top:12px; min-height:44px; padding:12px;
+  background:none; border:none; color:var(--red); font-size:17px; cursor:pointer;
+}
+.sheet-delete-btn:active{opacity:0.5;}
