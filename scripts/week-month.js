@@ -51,13 +51,10 @@ async function renderWeek(){
   }
 
   const results = [];
-  const allEntries = [];
   for(const d of days){
     const entries = await loadEntries(d);
-    allEntries.push(...entries);
     results.push({ date: d, totals: sumEntries(entries), logged: entries.length>0 });
   }
-  setTopSources('weekTopSources', allEntries);
 
   const loggedDays = results.filter(r=>r.logged);
   const avgKcal = loggedDays.length ? Math.round(loggedDays.reduce((s,r)=>s+r.totals.kcal,0)/loggedDays.length) : 0;
@@ -124,13 +121,10 @@ async function renderMonth(){
   }
 
   const results = [];
-  const allEntries = [];
   for(const d of days){
     const entries = await loadEntries(d);
-    allEntries.push(...entries);
     results.push({ date: d, totals: sumEntries(entries), logged: entries.length>0 });
   }
-  setTopSources('monthTopSources', allEntries);
 
   const loggedDays = results.filter(r=>r.logged);
   const avgKcal = loggedDays.length ? Math.round(loggedDays.reduce((s,r)=>s+r.totals.kcal,0)/loggedDays.length) : 0;
@@ -181,73 +175,6 @@ async function renderMonth(){
   `;
   heatEl.appendChild(legend);
 }
-
-// --- Top-Quellen (week and month view) ---
-// Which foods contributed most of the period's kcal / protein / carbs / fat.
-// Entries are grouped by name (case-insensitive), so "Skyr" logged on four
-// days is one row with "4×". Top 5 by the chosen value, each with its share
-// of the period total, plus one line for everything else. One metric choice
-// for both views; each view keeps its own entries to re-render on a switch.
-const TOP_SOURCES_MAX = 5;
-let topMetric = 'kcal';
-const topSourcesEntries = {};
-
-function setTopSources(containerId, entries){
-  topSourcesEntries[containerId] = entries;
-  renderTopSources(containerId);
-}
-
-function renderTopSources(containerId){
-  const wrap = document.getElementById(containerId);
-  const entries = topSourcesEntries[containerId] || [];
-  const total = entries.reduce((s, e) => s + (Number(e[topMetric]) || 0), 0);
-  // No entries at all: the whole section is hidden
-  wrap.classList.toggle('hidden', entries.length === 0);
-  wrap.querySelectorAll('.top-metric .mode-btn').forEach((btn) => {
-    btn.classList.toggle('active', btn.getAttribute('data-metric') === topMetric);
-  });
-  const listEl = wrap.querySelector('.top-list');
-  if(!(total > 0)){
-    listEl.innerHTML = `<div class="top-empty">${t('topSourcesNone')}</div>`;
-    return;
-  }
-
-  const groups = new Map();
-  entries.forEach((e) => {
-    const name = (e.name || t('meal')).trim();
-    const key = name.toLowerCase();
-    const g = groups.get(key) || { name, count: 0, value: 0 };
-    g.count += 1;
-    g.value += Number(e[topMetric]) || 0;
-    groups.set(key, g);
-  });
-  const ranked = [...groups.values()].filter((g) => g.value > 0).sort((a, b) => b.value - a.value);
-  const top = ranked.slice(0, TOP_SOURCES_MAX);
-  const rest = total - top.reduce((s, g) => s + g.value, 0);
-
-  const fmtValue = (v) => topMetric === 'kcal' ? `${Math.round(v)} kcal` : `${fmtGramsShort(v)} g`;
-  const share = (v) => Math.round(v / total * 100);
-  listEl.innerHTML = top.map((g) => `
-    <div class="top-row">
-      <div class="top-name"><span class="name">${escapeHtml(g.name)}</span>${g.count > 1 ? `<span class="top-count">${g.count}×</span>` : ''}</div>
-      <div class="top-value">${fmtValue(g.value)} · ${share(g.value)} %</div>
-      <div class="top-bar"><div style="width:${Math.max(2, share(g.value))}%"></div></div>
-    </div>`).join('')
-    + (rest > 0.5 ? `
-    <div class="top-row top-rest">
-      <div class="top-name">${t('topSourcesRest')}</div>
-      <div class="top-value">${fmtValue(rest)} · ${share(rest)} %</div>
-    </div>` : '');
-}
-
-document.querySelectorAll('.top-sources .top-metric').forEach((toggle) => {
-  toggle.addEventListener('click', (e) => {
-    const btn = e.target.closest('.mode-btn');
-    if(!btn) return;
-    topMetric = btn.getAttribute('data-metric');
-    Object.keys(topSourcesEntries).forEach(renderTopSources);
-  });
-});
 
 // --- Day view preview cards ---
 // Lightweight versions of renderWeek/renderMonth's own averages — just the
