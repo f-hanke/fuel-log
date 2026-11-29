@@ -617,7 +617,13 @@ label.mini{display:block; font-size:13px; color:var(--ink-dim); margin:0 0 6px 4
   min-height:44px; box-sizing:border-box; padding:0 16px; border:none; border-radius:22px;
   background:var(--bg-panel); color:var(--ink); font:inherit; font-size:16px;
 }
-.photo-overlay.busy .photo-hint, .photo-overlay.busy .photo-controls{opacity:0.35; pointer-events:none;}
+.photo-overlay.busy .photo-hint, .photo-overlay.busy .photo-review-actions{opacity:0.35; pointer-events:none;}
+/* Review step: shutter row swapped for "Neues Foto" / "Schätzen" */
+.photo-review-actions{display:none; gap:10px; padding-top:4px;}
+.photo-overlay.review .photo-review-actions{display:flex;}
+.photo-overlay.review .photo-controls, .photo-overlay.review .photo-frame{display:none;}
+.photo-review-actions .add-submit{flex:1; margin:0; min-height:56px;}
+.photo-review-actions .photo-retake{background:var(--bg-panel-2); color:var(--lime);}
 .photo-controls{display:flex; align-items:center; justify-content:space-between; padding:4px 24px 0;}
 .photo-gallery, .photo-controls-spacer{width:48px; height:48px;}
 .photo-gallery{display:flex; align-items:center; justify-content:center; border-radius:10px; background:var(--bg-panel); cursor:pointer;}
