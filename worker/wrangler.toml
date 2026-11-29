@@ -1,0 +1,4 @@
+# Deploy: npx wrangler deploy   (secret once: npx wrangler secret put ANTHROPIC_API_KEY)
+name = "fuellog-photo"
+main = "src/index.js"
+compatibility_date = "2026-10-01"

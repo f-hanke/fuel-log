@@ -329,6 +329,7 @@
         <input type="text" class="name-input" id="searchInput" data-i18n-placeholder="searchPlaceholder">
         <button class="add-submit search-go" id="searchBtn" data-i18n="searchBtn">Suchen</button>
       </div>
+      <button class="add-submit tinted photo-btn hidden" id="photoBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg><span data-i18n="photoBtn">Foto vom Essen</span></button>
       <div id="searchResults"></div>
     </div>
 
@@ -408,6 +409,59 @@
     <button class="add-submit destructive hidden" id="mealEditDelete" data-i18n="mealDelete">Mahlzeit löschen</button>
   </div>
 
+</div>
+
+<!-- Foto-Schätzung (photo.js): full-screen camera, then a result sheet -->
+<div class="photo-overlay hidden" id="photoOverlay">
+  <div class="photo-top">
+    <button class="nav-text-btn" id="photoCancel" data-i18n="cancel">Abbrechen</button>
+    <div class="nav-title" data-i18n="photoTitle">Foto</div>
+    <div></div>
+  </div>
+  <div class="photo-stage">
+    <video id="photoVideo" playsinline muted autoplay></video>
+    <img id="photoPreview" class="hidden" alt="">
+    <div class="photo-frame"></div>
+    <div class="photo-status hidden" id="photoStatus"></div>
+  </div>
+  <input type="text" class="photo-hint" id="photoHint" maxlength="200" data-i18n-placeholder="photoHintPlaceholder">
+  <div class="photo-controls">
+    <label class="photo-gallery" data-i18n-title="photoGallery" title="Aus Fotos wählen">
+      <input type="file" accept="image/*" id="photoGalleryInput" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>
+    </label>
+    <button class="photo-shutter" id="photoShutter" data-i18n-title="photoShutter" title="Auslösen"><span></span></button>
+    <div class="photo-controls-spacer"></div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="photoResultModal">
+  <div class="modal-box">
+    <div class="modal-title" data-i18n="photoResultTitle">Geschätzt</div>
+    <div class="row photo-result-head">
+      <img id="photoResultImg" alt="">
+      <input type="text" class="name-input" id="photoName" data-i18n-placeholder="namePlaceholder">
+    </div>
+    <div class="row macrow">
+      <div class="macrocell"><label class="mini" data-i18n="miniKcal">Kcal</label><input type="number" id="photoKcal" min="0" inputmode="numeric"></div>
+      <div class="macrocell"><label class="mini" data-i18n="miniProtein">Protein</label><input type="number" id="photoProtein" min="0" inputmode="numeric"></div>
+      <div class="macrocell"><label class="mini" data-i18n="miniCarbs">Carbs</label><input type="number" id="photoCarbs" min="0" inputmode="numeric"></div>
+      <div class="macrocell"><label class="mini" data-i18n="miniFat">Fett</label><input type="number" id="photoFat" min="0" inputmode="numeric"></div>
+    </div>
+    <label class="mini" data-i18n="photoPortion">Portion</label>
+    <div class="mode-toggle" id="photoPortion">
+      <button class="mode-btn" data-f="0.5">½</button>
+      <button class="mode-btn" data-f="0.75">¾</button>
+      <button class="mode-btn active" data-f="1">1×</button>
+      <button class="mode-btn" data-f="1.5">1½</button>
+      <button class="mode-btn" data-f="2">2×</button>
+    </div>
+    <div class="photo-note" data-i18n="photoNote">Geschätzt aus dem Foto. Passe die Werte bei Bedarf an.</div>
+    <div class="modal-actions">
+      <button class="modal-btn-cancel" id="photoResultCancel" data-i18n="cancel">Abbrechen</button>
+      <button class="modal-btn-confirm modal-btn-save" id="photoResultAdd" data-i18n="addBtn">Hinzufügen</button>
+    </div>
+  </div>
 </div>
 
 <div class="modal-overlay hidden" id="editModal">
@@ -629,6 +683,7 @@
 <script src="scripts/day.js"></script>
 <script src="scripts/add.js"></script>
 <script src="scripts/saved-meals.js"></script>
+<script src="scripts/photo.js"></script>
 <script src="scripts/week-month.js"></script>
 <script src="scripts/weight.js"></script>
 <script src="scripts/settings.js"></script>

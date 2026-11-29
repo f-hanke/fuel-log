@@ -1,6 +1,6 @@
 // Bump this on every deploy so the cache below gets invalidated — otherwise
 // installed phones keep serving the old cached files forever.
-const CACHE_NAME = "fuellog-v75";
+const CACHE_NAME = "fuellog-v76";
 const ASSETS = [
   "./",
   "./index.html",
@@ -9,6 +9,7 @@ const ASSETS = [
   "./scripts/day.js",
   "./scripts/add.js",
   "./scripts/saved-meals.js",
+  "./scripts/photo.js",
   "./scripts/week-month.js",
   "./scripts/weight.js",
   "./scripts/settings.js",
@@ -52,6 +53,9 @@ self.addEventListener("activate", (event) => {
 // are explicitly scoped to our own CACHE_NAME (not the global caches.match),
 // so a leftover cache from another version can never be served by mistake.
 self.addEventListener("fetch", (event) => {
+  // Only plain GETs go through the cache logic; anything else (e.g. the photo
+  // upload POST) goes straight to the network, untouched
+  if (event.request.method !== "GET") return;
   event.respondWith(
     fetch(event.request)
       .then((response) => {
