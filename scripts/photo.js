@@ -27,19 +27,25 @@ function initPhotoButton(){
 }
 
 // --- Camera screen ---
+// Two steps: the live camera (shutter, or a photo from the library), then a
+// review of that photo where the note can still be typed, with "Neues Foto"
+// (back to the camera) or "Schätzen". Nothing is sent before "Schätzen".
+let photoPending = null;   // data URL of the photo under review
+let photoRequestId = 0;    // bumped on close, so a late answer is dropped
+
 function openPhotoCamera(){
   document.getElementById('photoHint').value = '';
-  setPhotoStatus('');
   document.getElementById('photoOverlay').classList.remove('hidden');
   return startPhotoStream();
 }
-// Live preview on (also the way back after a failed estimate, which keeps the
-// typed note)
+// Live preview on — also "Neues Foto" from the review, which keeps the note
 async function startPhotoStream(){
+  photoPending = null;
+  photoBusy = false;
+  setPhotoStatus('');
+  document.getElementById('photoOverlay').classList.remove('busy', 'review');
   document.getElementById('photoPreview').classList.add('hidden');
   document.getElementById('photoVideo').classList.remove('hidden');
-  document.getElementById('photoOverlay').classList.remove('busy');
-  photoBusy = false;
   try{
     photoStream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1440 } },
@@ -61,6 +67,8 @@ function stopPhotoCamera(){
 function closePhotoCamera(){
   stopPhotoCamera();
   photoBusy = false;
+  photoPending = null;
+  photoRequestId++;
   document.getElementById('photoOverlay').classList.add('hidden');
 }
 function setPhotoStatus(text){
@@ -89,33 +97,49 @@ function loadImageFile(file){
   });
 }
 
-document.getElementById('photoBtn').addEventListener('click', openPhotoCamera);
-document.getElementById('photoCancel').addEventListener('click', closePhotoCamera);
-document.getElementById('photoShutter').addEventListener('click', () => {
-  const video = document.getElementById('photoVideo');
-  if(photoBusy || !video.videoWidth) return;
-  analyzePhoto(photoToJpeg(video, video.videoWidth, video.videoHeight));
-});
-document.getElementById('photoGalleryInput').addEventListener('change', async (e) => {
-  const file = e.target.files && e.target.files[0];
-  e.target.value = ''; // so picking the same photo again still fires
-  if(!file || photoBusy) return;
-  try{
-    const img = await loadImageFile(file);
-    analyzePhoto(photoToJpeg(img, img.naturalWidth, img.naturalHeight));
-  }catch(err){
-    setPhotoStatus(t('photoError'));
-  }
-});
-
-// Freezes the screen on the photo, sends it, then opens the result sheet
-async function analyzePhoto(dataUrl){
-  photoBusy = true;
+// Freezes the screen on the photo and switches to the review buttons
+function showPhotoReview(dataUrl){
+  photoPending = dataUrl;
   stopPhotoCamera();
   const preview = document.getElementById('photoPreview');
   preview.src = dataUrl;
   preview.classList.remove('hidden');
   document.getElementById('photoVideo').classList.add('hidden');
+  document.getElementById('photoOverlay').classList.add('review');
+  setPhotoStatus('');
+}
+
+document.getElementById('photoBtn').addEventListener('click', openPhotoCamera);
+document.getElementById('photoCancel').addEventListener('click', closePhotoCamera);
+document.getElementById('photoShutter').addEventListener('click', () => {
+  const video = document.getElementById('photoVideo');
+  if(!video.videoWidth) return;
+  showPhotoReview(photoToJpeg(video, video.videoWidth, video.videoHeight));
+});
+document.getElementById('photoGalleryInput').addEventListener('change', async (e) => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = ''; // so picking the same photo again still fires
+  if(!file) return;
+  try{
+    const img = await loadImageFile(file);
+    showPhotoReview(photoToJpeg(img, img.naturalWidth, img.naturalHeight));
+  }catch(err){
+    setPhotoStatus(t('photoError'));
+  }
+});
+document.getElementById('photoRetake').addEventListener('click', () => {
+  if(!photoBusy) startPhotoStream();
+});
+document.getElementById('photoSend').addEventListener('click', analyzePhoto);
+
+// Sends the reviewed photo + note, then opens the result sheet. On failure it
+// stays on the review with the message: "Schätzen" retries, "Neues Foto"
+// goes back to the camera.
+async function analyzePhoto(){
+  if(!photoPending || photoBusy) return;
+  photoBusy = true;
+  const dataUrl = photoPending;
+  const requestId = ++photoRequestId;
   document.getElementById('photoOverlay').classList.add('busy');
   setPhotoStatus(t('photoAnalyzing'));
 
@@ -140,15 +164,10 @@ async function analyzePhoto(dataUrl){
   }catch(e){ /* offline, timeout: generic error */ }
   clearTimeout(timer);
 
-  // Closed (Abbrechen) while waiting: drop the result
-  if(document.getElementById('photoOverlay').classList.contains('hidden')) return;
-  if(!result){
-    // Back to the live camera with the message, so a retry is one tap away
-    setPhotoStatus('');
-    await startPhotoStream();
-    setPhotoStatus(t(errorKey));
-    return;
-  }
+  if(requestId !== photoRequestId) return; // closed meanwhile
+  photoBusy = false;
+  document.getElementById('photoOverlay').classList.remove('busy');
+  if(!result){ setPhotoStatus(t(errorKey)); return; }
   closePhotoCamera();
   openPhotoResult(result, dataUrl);
 }
