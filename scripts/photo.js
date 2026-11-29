@@ -9,7 +9,7 @@
 //
 // PHOTO_API_URL is the deployed Worker. While it's empty the button stays
 // hidden, so the app works exactly as before until the Worker is set up.
-const PHOTO_API_URL = '';
+const PHOTO_API_URL = 'https://fuellog-photo.clashcafe5.workers.dev';
 const photoApiUrl = () => window.FUELLOG_PHOTO_API || PHOTO_API_URL;
 
 const PHOTO_MAX_SIDE = 1024;
