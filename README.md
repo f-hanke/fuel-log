@@ -73,3 +73,26 @@ then open `http://localhost:8000`. (Opening `index.html` directly via `file://` 
 ## Deployment
 
 Hosted on GitHub Pages from the `main` branch. After any change to a cached file, bump `CACHE_NAME` in `sw.js` — otherwise installed/home-screen instances keep serving the old cached version.
+
+## Foto-Schätzung (optional)
+
+"Foto vom Essen" on the Suche tab estimates one meal from a photo (camera or
+library, plus an optional note) and logs it as a single editable entry. The
+photo goes to a small Cloudflare Worker in `worker/`, which holds the Claude
+API key and asks Claude for the estimate. The button stays hidden until
+`PHOTO_API_URL` in `scripts/photo.js` is set.
+
+Setup, once:
+
+```sh
+cd worker
+npm install
+npx wrangler login                          # Cloudflare account
+npx wrangler secret put ANTHROPIC_API_KEY   # paste the key, never commit it
+npx wrangler deploy                         # prints the Worker URL
+npm test                                    # offline test, no key needed
+```
+
+Then put the Worker URL into `PHOTO_API_URL` and set a monthly spend limit for
+the key in the Anthropic Console (the Worker only accepts calls from the app's
+origin, but that's no hard cost cap).
