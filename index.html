@@ -13,16 +13,6 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="styles.css">
 <script>
-  // Applied inline (before styles.css paints) so a saved light-theme choice
-  // doesn't flash dark for a moment on load
-  (function(){
-    try{
-      if(localStorage.getItem('fuellog:theme') === 'light'){
-        document.documentElement.setAttribute('data-theme', 'light');
-        document.getElementById('themeColorMeta').setAttribute('content', '#F2F2F7');
-      }
-    }catch(e){}
-  })();
 
   // Real app height. In a home-screen app that draws under the status bar
   // (black-translucent), iOS reports the window as shorter than the screen by
@@ -420,17 +410,6 @@
 
 </div>
 
-<div class="modal-overlay alert hidden" id="deleteModal">
-  <div class="modal-box">
-    <div class="modal-title" data-i18n="deleteTitle">Eintrag löschen?</div>
-    <div class="modal-text" id="deleteModalText"></div>
-    <div class="modal-actions">
-      <button class="modal-btn-cancel" id="deleteCancelBtn" data-i18n="no">Nein</button>
-      <button class="modal-btn-confirm" id="deleteConfirmBtn" data-i18n="yesDelete">Ja, löschen</button>
-    </div>
-  </div>
-</div>
-
 <div class="modal-overlay hidden" id="editModal">
   <div class="modal-box">
     <div class="modal-title" data-i18n="editTitle">Eintrag bearbeiten</div>
@@ -480,6 +459,7 @@
       <button class="modal-btn-cancel" id="editCancelBtn" data-i18n="cancel">Abbrechen</button>
       <button class="modal-btn-confirm modal-btn-save" id="editSaveBtn" data-i18n="save">Speichern</button>
     </div>
+    <button class="sheet-delete-btn" id="editDeleteBtn" data-i18n="deleteEntryBtn">Eintrag löschen</button>
   </div>
 </div>
 
@@ -520,14 +500,6 @@
       <div class="lang-switch">
         <button class="lang-opt" id="langDeBtn">Deutsch</button>
         <button class="lang-opt" id="langEnBtn">English</button>
-      </div>
-    </div>
-
-    <div class="settings-section">
-      <div class="settings-label" data-i18n="themeLabel">Design</div>
-      <div class="lang-switch">
-        <button class="lang-opt" id="themeDarkBtn" data-i18n="themeDark">Dunkel</button>
-        <button class="lang-opt" id="themeLightBtn" data-i18n="themeLight">Hell</button>
       </div>
     </div>
 

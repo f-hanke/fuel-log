@@ -1,12 +1,10 @@
-// Settings modal: language/theme switches, editable daily targets, the
+// Settings modal: language switch, editable daily targets, the
 // BMR-based target calculator, and export/import (moving to a new device,
 // or just a manual backup — the app has no account/cloud sync of its own,
 // everything lives in this browser's localStorage only).
 
 document.getElementById('langDeBtn').addEventListener('click', () => setLang('de'));
 document.getElementById('langEnBtn').addEventListener('click', () => setLang('en'));
-document.getElementById('themeDarkBtn').addEventListener('click', () => setTheme('dark'));
-document.getElementById('themeLightBtn').addEventListener('click', () => setTheme('light'));
 
 // Remember the calculator's last inputs so the user doesn't have to retype them
 function loadCalcInputs(){
@@ -19,12 +17,10 @@ function saveCalcInputs(inputs){
   try{ localStorage.setItem('fuellog:calcInputs', JSON.stringify(inputs)); }catch(e){}
 }
 
-// Open Settings: pre-fill language, theme, current targets, and the last-used calculator inputs
+// Open Settings: pre-fill language, current targets, and the last-used calculator inputs
 function openSettingsModal(){
   document.getElementById('langDeBtn').classList.toggle('active', lang === 'de');
   document.getElementById('langEnBtn').classList.toggle('active', lang === 'en');
-  document.getElementById('themeDarkBtn').classList.toggle('active', theme === 'dark');
-  document.getElementById('themeLightBtn').classList.toggle('active', theme === 'light');
 
   document.getElementById('tgKcal').value = TARGETS.kcal;
   document.getElementById('tgProtein').value = TARGETS.protein;
@@ -188,7 +184,7 @@ document.getElementById('importConfirmBtn').addEventListener('click', () => {
   pendingImportPayload = null;
   document.getElementById('importConfirmBox').classList.add('hidden');
   setDataStatus(t('importDone'));
-  // A full reload is simplest and safest here: language, theme, targets,
+  // A full reload is simplest and safest here: language, targets,
   // the day currently on screen, weight history, recently-used products —
   // every module already initializes correctly from localStorage on load,
   // so this picks up the restored data everywhere at once instead of having

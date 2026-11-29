@@ -1,4 +1,4 @@
-// Shared state (targets, language, theme) and generic helpers used by every
+// Shared state (targets, language) and generic helpers used by every
 // view (day.js, week-month.js, settings.js). Loaded first so those files can
 // rely on everything here already being defined.
 
@@ -64,22 +64,8 @@ async function setLang(newLang){
   await refreshCurrentView();
 }
 
-// Dark/light theme. The actual <html data-theme="..."> attribute is already set as
-// early as possible by the inline script in index.html (to avoid a flash of the
-// wrong theme); this just keeps our own state and the Settings buttons in sync.
-let theme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-function setTheme(newTheme){
-  theme = newTheme;
-  try{ localStorage.setItem('fuellog:theme', theme); }catch(e){}
-  if(theme === 'light'){
-    document.documentElement.setAttribute('data-theme', 'light');
-  } else {
-    document.documentElement.removeAttribute('data-theme');
-  }
-  document.getElementById('themeColorMeta').setAttribute('content', theme === 'light' ? '#F2F2F7' : '#000000');
-  document.getElementById('themeDarkBtn').classList.toggle('active', theme === 'dark');
-  document.getElementById('themeLightBtn').classList.toggle('active', theme === 'light');
-}
+// The app is dark-only. An old saved light-theme choice is simply dropped.
+try{ localStorage.removeItem('fuellog:theme'); }catch(e){}
 
 // Switches between the day/week/month panels (only one is ever visible at a time)
 function showView(view){
