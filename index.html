@@ -446,7 +446,12 @@
       <img id="photoResultImg" alt="">
       <input type="text" class="name-input" id="photoName" data-i18n-placeholder="namePlaceholder">
     </div>
-    <div class="row macrow">
+    <div class="photo-totals hidden" id="photoTotals"></div>
+    <div class="photo-items-wrap hidden" id="photoItemsWrap">
+      <label class="mini" data-i18n="photoItemsLabel">Erkannt</label>
+      <div class="meal-group photo-items" id="photoItems"></div>
+    </div>
+    <div class="row macrow" id="photoMacroFields">
       <div class="macrocell"><label class="mini" data-i18n="miniKcal">Kcal</label><input type="number" id="photoKcal" min="0" inputmode="numeric"></div>
       <div class="macrocell"><label class="mini" data-i18n="miniProtein">Protein</label><input type="number" id="photoProtein" min="0" inputmode="numeric"></div>
       <div class="macrocell"><label class="mini" data-i18n="miniCarbs">Carbs</label><input type="number" id="photoCarbs" min="0" inputmode="numeric"></div>
@@ -460,7 +465,7 @@
       <button class="mode-btn" data-f="1.5">1½</button>
       <button class="mode-btn" data-f="2">2×</button>
     </div>
-    <div class="photo-note" data-i18n="photoNote">Geschätzt aus dem Foto. Passe die Werte bei Bedarf an.</div>
+    <div class="photo-note" id="photoNote">Geschätzt aus dem Foto. Passe die Werte bei Bedarf an.</div>
     <div class="modal-actions">
       <button class="modal-btn-cancel" id="photoResultCancel" data-i18n="cancel">Abbrechen</button>
       <button class="modal-btn-confirm modal-btn-save" id="photoResultAdd" data-i18n="addBtn">Hinzufügen</button>

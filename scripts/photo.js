@@ -173,37 +173,98 @@ async function analyzePhoto(){
 }
 
 // --- Result sheet ---
+// Two forms, depending on what the Worker sent:
+//  - with components (items): the dish total on top, then a small list of
+//    what was recognized, each with editable grams (and ✕ to drop it). The
+//    total is always the sum of the list. Logged as ONE entry for the dish.
+//  - without (an older Worker, or nothing to split): the four total fields
+//    to edit directly, as before.
+// The portion factor scales either: the list's grams, or the totals.
+// photoItems: [{ name, grams (at 1×), per: per-gram kcal/protein/carbs/fat }]
+let photoItems = null;
+const PHOTO_MACROS = ['kcal', 'protein', 'carbs', 'fat'];
+
 function openPhotoResult(est, dataUrl){
-  photoBase = { kcal: est.kcal, protein: est.protein, carbs: est.carbs, fat: est.fat };
   photoFactor = 1;
+  const items = Array.isArray(est.items) ? est.items.filter((it) => it && it.grams > 0) : [];
+  if(items.length){
+    photoItems = items.map((it) => ({
+      name: it.name,
+      grams: it.grams,
+      per: Object.fromEntries(PHOTO_MACROS.map((k) => [k, (Number(it[k]) || 0) / it.grams])),
+    }));
+    photoBase = null;
+  } else {
+    photoItems = null;
+    photoBase = { kcal: est.kcal, protein: est.protein, carbs: est.carbs, fat: est.fat };
+  }
+  const withItems = !!photoItems;
+  document.getElementById('photoTotals').classList.toggle('hidden', !withItems);
+  document.getElementById('photoItemsWrap').classList.toggle('hidden', !withItems);
+  document.getElementById('photoMacroFields').classList.toggle('hidden', withItems);
+  document.getElementById('photoNote').textContent = t(withItems ? 'photoNoteItems' : 'photoNote');
   document.getElementById('photoResultImg').src = dataUrl;
   document.getElementById('photoName').value = est.name || '';
   renderPhotoPortion();
-  fillPhotoFields();
+  if(withItems) renderPhotoItems(); else fillPhotoFields();
   document.getElementById('photoResultModal').classList.remove('hidden');
 }
 function closePhotoResult(){
   document.getElementById('photoResultModal').classList.add('hidden');
   photoBase = null;
+  photoItems = null;
 }
+
+// --- with components ---
+const itemGrams = (it) => Math.round(it.grams * photoFactor);
+function itemValue(it, k){ return it.per[k] * itemGrams(it); }
+function photoItemTotals(){
+  const totals = {};
+  PHOTO_MACROS.forEach((k) => { totals[k] = photoItems.reduce((s, it) => s + itemValue(it, k), 0); });
+  return totals;
+}
+function renderPhotoItems(){
+  document.getElementById('photoItems').innerHTML = photoItems.map((it, i) => `
+    <div class="photo-item" data-i="${i}">
+      <div class="photo-item-name">${escapeHtml(it.name)}</div>
+      <label class="grams-inline"><input type="number" class="photo-item-grams" data-i="${i}" value="${itemGrams(it)}" min="0" inputmode="numeric" aria-label="${escapeHtml(it.name)}"><span>g</span></label>
+      <span class="photo-item-kcal">${Math.round(itemValue(it, 'kcal'))}</span>
+      <button class="del-btn photo-item-remove" data-i="${i}" title="${t('deleteTooltip')}" aria-label="${t('deleteTooltip')}">✕</button>
+    </div>`).join('');
+  updatePhotoTotals();
+}
+function updatePhotoTotals(){
+  const totals = photoItemTotals();
+  document.getElementById('photoTotals').innerHTML =
+    `<div class="photo-kcal">${Math.round(totals.kcal)} kcal</div><div class="mchips">${macroTotalsHtml(totals)}</div>`;
+  document.getElementById('photoResultAdd').disabled = photoItems.length === 0;
+}
+const photoItemsEl = document.getElementById('photoItems');
+// Typing grams updates only that row's kcal and the totals (no re-render, so
+// the field keeps focus). The typed amount is stored at 1× portion.
+photoItemsEl.addEventListener('input', (e) => {
+  const input = e.target.closest('.photo-item-grams');
+  if(!input || !photoItems) return;
+  const it = photoItems[Number(input.getAttribute('data-i'))];
+  it.grams = (Number(input.value) || 0) / photoFactor;
+  input.closest('.photo-item').querySelector('.photo-item-kcal').textContent = Math.round(itemValue(it, 'kcal'));
+  updatePhotoTotals();
+});
+photoItemsEl.addEventListener('click', (e) => {
+  const btn = e.target.closest('.photo-item-remove');
+  if(!btn || !photoItems) return;
+  photoItems.splice(Number(btn.getAttribute('data-i')), 1);
+  renderPhotoItems();
+});
+
+// --- without components: the four total fields ---
 const PHOTO_FIELDS = { kcal: 'photoKcal', protein: 'photoProtein', carbs: 'photoCarbs', fat: 'photoFat' };
 function fillPhotoFields(){
   for(const [key, id] of Object.entries(PHOTO_FIELDS)){
     document.getElementById(id).value = Math.round(photoBase[key] * photoFactor);
   }
+  document.getElementById('photoResultAdd').disabled = false;
 }
-function renderPhotoPortion(){
-  document.querySelectorAll('#photoPortion .mode-btn').forEach((btn) => {
-    btn.classList.toggle('active', Number(btn.getAttribute('data-f')) === photoFactor);
-  });
-}
-document.getElementById('photoPortion').addEventListener('click', (e) => {
-  const btn = e.target.closest('.mode-btn');
-  if(!btn || !photoBase) return;
-  photoFactor = Number(btn.getAttribute('data-f'));
-  renderPhotoPortion();
-  fillPhotoFields();
-});
 // A value typed by hand becomes the new base for its field, so switching the
 // portion afterwards scales the corrected number, not the original estimate
 for(const [key, id] of Object.entries(PHOTO_FIELDS)){
@@ -211,17 +272,37 @@ for(const [key, id] of Object.entries(PHOTO_FIELDS)){
     if(photoBase) photoBase[key] = (Number(e.target.value) || 0) / photoFactor;
   });
 }
+
+function renderPhotoPortion(){
+  document.querySelectorAll('#photoPortion .mode-btn').forEach((btn) => {
+    btn.classList.toggle('active', Number(btn.getAttribute('data-f')) === photoFactor);
+  });
+}
+document.getElementById('photoPortion').addEventListener('click', (e) => {
+  const btn = e.target.closest('.mode-btn');
+  if(!btn || (!photoBase && !photoItems)) return;
+  photoFactor = Number(btn.getAttribute('data-f'));
+  renderPhotoPortion();
+  if(photoItems) renderPhotoItems(); else fillPhotoFields();
+});
+
 document.getElementById('photoResultCancel').addEventListener('click', closePhotoResult);
 document.getElementById('photoResultModal').addEventListener('click', (e) => {
   if(e.target.id === 'photoResultModal') closePhotoResult();
 });
 document.getElementById('photoResultAdd').addEventListener('click', async () => {
-  if(!photoBase) return;
-  const num = (id) => Math.max(0, Number(document.getElementById(id).value) || 0);
-  const entry = {
-    name: document.getElementById('photoName').value.trim() || t('meal'),
-    kcal: num('photoKcal'), protein: num('photoProtein'), carbs: num('photoCarbs'), fat: num('photoFat'),
-  };
+  if(!photoBase && !photoItems) return;
+  const name = document.getElementById('photoName').value.trim() || t('meal');
+  let entry;
+  if(photoItems){
+    if(!photoItems.length) return;
+    const totals = photoItemTotals();
+    const r1 = (v) => Math.round(v * 10) / 10;
+    entry = { name, kcal: Math.round(totals.kcal), protein: r1(totals.protein), carbs: r1(totals.carbs), fat: r1(totals.fat) };
+  } else {
+    const num = (id) => Math.max(0, Number(document.getElementById(id).value) || 0);
+    entry = { name, kcal: num('photoKcal'), protein: num('photoProtein'), carbs: num('photoCarbs'), fat: num('photoFat') };
+  }
   closePhotoResult();
   await addEntry(entry);
 });
