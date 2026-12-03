@@ -52,6 +52,7 @@ const TRANSLATIONS_EN = {
   photoError: 'Estimate failed. Please try again.', photoNotFood: 'No food was recognized in the photo.',
   photoCameraError: 'Camera unavailable. Choose a photo from your library.', photoResultTitle: 'Estimated',
   photoRetake: 'Retake', photoSend: 'Estimate',
+  photoItemsLabel: 'Detected', photoNoteItems: 'Amounts are estimates. Adjust the grams if something is off.',
   photoPortion: 'Portion', photoNote: 'Estimated from the photo. Adjust the values if needed.',
   calcLabel: 'Calculate targets', calcWeight: 'Weight kg', calcHeight: 'Height cm', calcAge: 'Age',
   calcGender: 'Gender', genderM: 'Male', genderF: 'Female', calcActivity: 'Activity',

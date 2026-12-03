@@ -638,3 +638,19 @@ label.mini{display:block; font-size:13px; color:var(--ink-dim); margin:0 0 6px 4
 .photo-result-head .name-input{flex:1; min-width:0;}
 #photoPortion{margin:6px 0 10px;}
 .photo-note{font-size:13px; line-height:1.35; color:var(--ink-dim); margin-bottom:14px;}
+
+/* Photo result: total + recognized components with editable grams */
+.photo-totals{margin:4px 2px 14px;}
+.photo-totals .photo-kcal{font-family:var(--font-display); font-size:28px; font-weight:700;}
+.photo-totals .mchips{margin-top:2px;}
+.photo-items-wrap{margin-bottom:12px;}
+.photo-items{padding:0 12px; margin:6px 0 0; background:var(--bg-panel-2);}
+.photo-item{
+  display:grid; grid-template-columns:minmax(0,1fr) auto 40px 34px; align-items:center; gap:6px;
+  padding:6px 0; border-top:0.5px solid var(--line);
+}
+.photo-item:first-child{border-top:none;}
+.photo-item-name{font-size:16px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.photo-item .grams-inline{margin-top:0;}
+.photo-item .grams-inline input{width:64px; background:var(--bg-panel);}
+.photo-item-kcal{text-align:right; font-size:15px; color:var(--ink-dim);}
