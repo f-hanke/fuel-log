@@ -52,7 +52,9 @@ async function startPhotoStream(){
     });
     const video = document.getElementById('photoVideo');
     video.srcObject = photoStream;
+    video.onresize = fitPhotoFrame; // fires when the stream's size or orientation changes
     await video.play();
+    fitPhotoFrame();
     document.getElementById('photoShutter').disabled = false;
   }catch(e){
     // No camera (or no permission): the gallery still works
@@ -60,6 +62,21 @@ async function startPhotoStream(){
     setPhotoStatus(t('photoCameraError'));
   }
 }
+// The video is letterboxed (object-fit: contain), so the guide frame is placed
+// inside the visible picture instead of over the black bars
+function fitPhotoFrame(){
+  const video = document.getElementById('photoVideo');
+  const frame = document.querySelector('#photoOverlay .photo-frame');
+  const vw = video.videoWidth, vh = video.videoHeight;
+  const sw = video.clientWidth, sh = video.clientHeight;
+  if(!frame || !vw || !vh || !sw || !sh) return;
+  const scale = Math.min(sw / vw, sh / vh);
+  const w = vw * scale, h = vh * scale;
+  const left = (sw - w) / 2 + w * 0.12, top = (sh - h) / 2 + h * 0.12;
+  Object.assign(frame.style, { left: left + 'px', top: top + 'px', width: w * 0.76 + 'px', height: h * 0.76 + 'px' });
+}
+window.addEventListener('resize', fitPhotoFrame);
+
 function stopPhotoCamera(){
   if(photoStream){ photoStream.getTracks().forEach((tr) => tr.stop()); photoStream = null; }
   document.getElementById('photoVideo').srcObject = null;
