@@ -61,7 +61,7 @@ button{font-family:inherit; letter-spacing:inherit;}
    side padding, so the scroll area itself still spans the full width. */
 .wrap{
   flex:1 1 auto; min-height:0; width:100%;
-  overflow-x:hidden; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior-y:contain;
+  overflow-x:hidden; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior-y:contain; overscroll-behavior-x:none;
   padding:12px max(16px, calc((100% - 608px) / 2)) calc(24px + env(safe-area-inset-bottom, 0px));
 }
 .hidden{display:none !important;}
@@ -700,3 +700,10 @@ label.mini{display:block; font-size:13px; color:var(--ink-dim); margin:0 0 6px 4
 .action-item:active{background:rgba(255,255,255,0.08);}
 .action-cancel{background:rgba(44,44,46,0.97); border-radius:14px; font-weight:600;}
 .action-cancel:active{opacity:0.7;}
+
+/* --- Swipe to the previous/next day, week or month (page-swipe.js) --- */
+@keyframes slide-from-right{from{transform:translateX(36px); opacity:0.3;}}
+@keyframes slide-from-left{from{transform:translateX(-36px); opacity:0.3;}}
+.slide-from-right{animation:slide-from-right 0.22s ease-out;}
+.slide-from-left{animation:slide-from-left 0.22s ease-out;}
+@media (prefers-reduced-motion: reduce){ .slide-from-right, .slide-from-left{animation:none;} }
