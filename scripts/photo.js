@@ -23,7 +23,9 @@ let photoBase = null;
 let photoFactor = 1;
 
 function initPhotoButton(){
-  document.getElementById('photoBtn').classList.toggle('hidden', !photoApiUrl());
+  const on = !!photoApiUrl();
+  document.getElementById('photoBtn').classList.toggle('hidden', !on);
+  document.getElementById('captureHint').classList.toggle('hidden', !on);
 }
 
 // --- Camera screen ---

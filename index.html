@@ -130,6 +130,7 @@
           <span class="cat-kcal" id="catKcalBreakfast">0 kcal</span>
           <span class="group-chevron">▾</span>
           <span class="cat-meta-divider"></span>
+          <button class="cat-more-btn hidden" data-category="breakfast" data-i18n-title="mealActionsTitle" title="Aktionen" aria-label="Aktionen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
           <button class="cat-add-btn" data-category="breakfast" title="Hinzufügen">+</button>
         </span>
       </div>
@@ -149,6 +150,7 @@
           <span class="cat-kcal" id="catKcalLunch">0 kcal</span>
           <span class="group-chevron">▾</span>
           <span class="cat-meta-divider"></span>
+          <button class="cat-more-btn hidden" data-category="lunch" data-i18n-title="mealActionsTitle" title="Aktionen" aria-label="Aktionen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
           <button class="cat-add-btn" data-category="lunch" title="Hinzufügen">+</button>
         </span>
       </div>
@@ -168,6 +170,7 @@
           <span class="cat-kcal" id="catKcalDinner">0 kcal</span>
           <span class="group-chevron">▾</span>
           <span class="cat-meta-divider"></span>
+          <button class="cat-more-btn hidden" data-category="dinner" data-i18n-title="mealActionsTitle" title="Aktionen" aria-label="Aktionen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
           <button class="cat-add-btn" data-category="dinner" title="Hinzufügen">+</button>
         </span>
       </div>
@@ -187,6 +190,7 @@
           <span class="cat-kcal" id="catKcalSnacks">0 kcal</span>
           <span class="group-chevron">▾</span>
           <span class="cat-meta-divider"></span>
+          <button class="cat-more-btn hidden" data-category="snacks" data-i18n-title="mealActionsTitle" title="Aktionen" aria-label="Aktionen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
           <button class="cat-add-btn" data-category="snacks" title="Hinzufügen">+</button>
         </span>
       </div>
@@ -318,7 +322,6 @@
 
     <div class="mode-toggle">
       <button class="mode-btn active" id="addModeSearch" data-i18n="addModeSearch">Suche</button>
-      <button class="mode-btn" id="addModeBarcode" data-i18n="addModeBarcode">Barcode</button>
       <button class="mode-btn" id="addModeMeals" data-i18n="addModeMeals">Mahlzeiten</button>
       <button class="mode-btn" id="addModeCopy" data-i18n="addModeCopy">Übernehmen</button>
       <button class="mode-btn" id="addModeQuick" data-i18n="addModeQuick">Schnelleingabe</button>
@@ -329,18 +332,20 @@
         <input type="text" class="name-input" id="searchInput" data-i18n-placeholder="searchPlaceholder">
         <button class="add-submit search-go" id="searchBtn" data-i18n="searchBtn">Suchen</button>
       </div>
-      <button class="add-submit tinted photo-btn hidden" id="photoBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg><span data-i18n="photoBtn">Foto vom Essen</span></button>
-      <div id="searchResults"></div>
-    </div>
-
-    <div id="addBarcodeTab" class="hidden">
-      <button class="add-submit" id="scanBtn" data-i18n="scanBtn">Barcode scannen</button>
+      <!-- Barcode and KI-Foto side by side (the barcode scanner, its status
+           and its result open right here, in place of the search results) -->
+      <div class="capture-row" id="captureRow">
+        <button class="add-submit tinted capture-btn" id="scanBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M17 8v8"/></svg><span data-i18n="scanBtn">Barcode scannen</span></button>
+        <button class="add-submit tinted capture-btn hidden" id="photoBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg><span data-i18n="photoBtn">KI-Foto</span></button>
+      </div>
+      <div class="capture-hint hidden" id="captureHint" data-i18n="captureHint">Barcode für Verpackungen · KI-Foto schätzt ein ganzes Gericht</div>
       <div id="scannerWrap" class="hidden">
         <video id="scannerVideo" playsinline muted autoplay></video>
         <button class="mode-btn" id="scanCancelBtn" data-i18n="cancel">Abbrechen</button>
       </div>
       <div id="barcodeStatus" class="search-hint"></div>
       <div id="barcodeResults"></div>
+      <div id="searchResults"></div>
     </div>
 
     <div id="addMealsTab" class="hidden">
@@ -680,6 +685,30 @@
 <!-- A brief "Rückgängig" affordance shown after adding an entry from any of
      the four Eintrag-hinzufügen tabs — lives at the body root (not inside
      any one view) so it floats over whichever view is current underneath it. -->
+<!-- Action sheet for an entry (long-press) or a whole meal (… in its header), entry-actions.js -->
+<div class="modal-overlay action-overlay hidden" id="actionSheet">
+  <div class="action-sheet">
+    <div class="action-group">
+      <div class="action-title" id="actionSheetTitle"></div>
+      <div id="actionSheetItems"></div>
+    </div>
+    <button class="action-cancel" id="actionSheetCancel" data-i18n="cancel">Abbrechen</button>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="saveMealModal">
+  <div class="modal-box">
+    <div class="modal-title" data-i18n="actSaveAsMeal">Als Mahlzeit speichern</div>
+    <div class="row">
+      <input type="text" class="name-input" id="saveMealName" data-i18n-placeholder="mealNamePlaceholder">
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn-cancel" id="saveMealCancel" data-i18n="cancel">Abbrechen</button>
+      <button class="modal-btn-confirm modal-btn-save" id="saveMealSave" data-i18n="save">Speichern</button>
+    </div>
+  </div>
+</div>
+
 <div class="undo-toast" id="undoToast">
   <span id="undoToastText"></span>
   <button id="undoToastBtn" data-i18n="undo">Rückgängig</button>
@@ -696,6 +725,7 @@
 <script src="scripts/barcode.js"></script>
 <script src="scripts/copy.js"></script>
 <script src="scripts/saved-meals.js"></script>
+<script src="scripts/entry-actions.js"></script>
 <script src="scripts/photo.js"></script>
 <script src="scripts/week-month.js"></script>
 <script src="scripts/weight.js"></script>

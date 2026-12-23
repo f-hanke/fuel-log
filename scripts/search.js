@@ -273,6 +273,7 @@ function relevanceScore(name, query){
 async function runSearch(){
   const query = document.getElementById('searchInput').value.trim();
   const resultsEl = document.getElementById('searchResults');
+  clearBarcodeResults();
   if(!query){ showRecents(); return; }
 
   resultsEl.innerHTML = `<div class="loading">${t('searching')}</div>`;
@@ -323,6 +324,7 @@ document.getElementById('searchInput').addEventListener('keydown', (e) => {
 // request, so it's instant. The actual Open Food Facts search only ever
 // happens via runSearch (Suchen button / Enter), which overwrites this.
 document.getElementById('searchInput').addEventListener('input', () => {
+  clearBarcodeResults();
   showRecents(document.getElementById('searchInput').value.trim());
 });
 wireResultContainer('searchResults', () => searchResults);

@@ -5,10 +5,11 @@
 // tab. Each other tab lives in its own file, loaded right after this one:
 //  - search.js: Suche (Open Food Facts text search, recently used products)
 //    and the result rows + amount editor shared with Barcode
-//  - barcode.js: Barcode (camera scan, then lookup by code)
+//  - barcode.js: the "Barcode scannen" button on the Suche tab (camera
+//    scan, then lookup by code)
 //  - saved-meals.js: Mahlzeiten
 //  - copy.js: Kopieren (entries already logged on another day)
-//  - photo.js: "Foto vom Essen" on the Suche tab
+//  - photo.js: "KI-Foto", next to "Barcode scannen" on the Suche tab
 // Suche, Barcode, Manuell and the photo estimate all end up calling
 // addEntry() to append to currentEntries (from day.js), save, and return to
 // the day view. Kopieren is the exception: it stays open after each copy so
@@ -70,6 +71,8 @@ document.querySelectorAll('.meal-group-header').forEach((header)=>{
     const category = header.getAttribute('data-category');
     if(e.target.closest('.cat-add-btn')){
       openAddPage(category);
+    } else if(e.target.closest('.cat-more-btn')){
+      openMealSheet(category);
     } else {
       toggleMealGroup(category);
     }
@@ -91,19 +94,16 @@ document.getElementById('addBack').addEventListener('click', ()=>{
 
 function switchAddTab(tab){
   document.getElementById('addModeSearch').classList.toggle('active', tab === 'search');
-  document.getElementById('addModeBarcode').classList.toggle('active', tab === 'barcode');
   document.getElementById('addModeMeals').classList.toggle('active', tab === 'meals');
   document.getElementById('addModeCopy').classList.toggle('active', tab === 'copy');
   document.getElementById('addModeQuick').classList.toggle('active', tab === 'quick');
   document.getElementById('addSearchTab').classList.toggle('hidden', tab !== 'search');
-  document.getElementById('addBarcodeTab').classList.toggle('hidden', tab !== 'barcode');
   document.getElementById('addMealsTab').classList.toggle('hidden', tab !== 'meals');
   document.getElementById('addCopyTab').classList.toggle('hidden', tab !== 'copy');
   document.getElementById('addQuickTab').classList.toggle('hidden', tab !== 'quick');
-  if(tab !== 'barcode') stopScan();
+  if(tab !== 'search') stopScan();
 }
 document.getElementById('addModeSearch').addEventListener('click', ()=> switchAddTab('search'));
-document.getElementById('addModeBarcode').addEventListener('click', ()=> switchAddTab('barcode'));
 document.getElementById('addModeMeals').addEventListener('click', ()=> switchAddTab('meals'));
 document.getElementById('addModeCopy').addEventListener('click', ()=> switchAddTab('copy'));
 document.getElementById('addModeQuick').addEventListener('click', ()=> switchAddTab('quick'));

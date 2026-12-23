@@ -242,7 +242,10 @@ function renderMealGroup(category, entries){
   initSwipeList(listEl, {
     onTap: (idx) => openEditModal(idx),
     onDelete: (idx) => deleteEntryAt(idx),
+    onLongPress: (idx, content, x, y) => startEntryLift(idx, content, x, y),
   });
+  // The header's "…" (whole-meal actions, entry-actions.js) only when there's something in it
+  document.querySelector(`.cat-more-btn[data-category="${category}"]`).classList.toggle('hidden', entries.length === 0);
 }
 
 // Deletes right away (no confirmation popup, like a swipe-delete on iOS) and

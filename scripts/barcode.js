@@ -1,5 +1,7 @@
-// Barcode tab of the add page (see add.js). Found products are shown with the
-// same result rows as Suche (search.js, loaded before this file).
+// "Barcode scannen" on the Suche tab of the add page (see add.js). The scanner
+// and a found product take the place of the search results; typing or
+// searching brings those back. Found products use the same result rows as
+// Suche (search.js, loaded before this file).
 
 // --- Barcode tab: scan with the camera (ZXing), then look the code up ---
 let barcodeResults = [];
@@ -10,9 +12,14 @@ let scanCanvas = null;
 
 function resetBarcodeTab(){
   stopScan();
+  clearBarcodeResults();
+}
+// Drops a scanned product (or "not found") and shows the search results again
+function clearBarcodeResults(){
   document.getElementById('barcodeStatus').textContent = '';
   document.getElementById('barcodeResults').innerHTML = '';
   barcodeResults = [];
+  document.getElementById('searchResults').classList.remove('hidden');
 }
 
 // Scanning is done by hand here instead of via ZXing's own decodeFromVideoDevice
@@ -30,8 +37,10 @@ function resetBarcodeTab(){
 async function startScan(){
   document.getElementById('barcodeStatus').textContent = '';
   document.getElementById('barcodeResults').innerHTML = '';
+  barcodeResults = [];
+  document.getElementById('searchResults').classList.add('hidden');
   document.getElementById('scannerWrap').classList.remove('hidden');
-  document.getElementById('scanBtn').classList.add('hidden');
+  document.getElementById('captureRow').classList.add('hidden');
   try{
     const hints = new Map();
     hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
@@ -92,7 +101,7 @@ function stopScan(){
   if(video.srcObject) video.srcObject = null;
   codeReader = null;
   document.getElementById('scannerWrap').classList.add('hidden');
-  document.getElementById('scanBtn').classList.remove('hidden');
+  document.getElementById('captureRow').classList.remove('hidden');
 }
 
 async function lookupBarcode(code){
@@ -117,5 +126,8 @@ async function lookupBarcode(code){
 }
 
 document.getElementById('scanBtn').addEventListener('click', startScan);
-document.getElementById('scanCancelBtn').addEventListener('click', stopScan);
+document.getElementById('scanCancelBtn').addEventListener('click', () => {
+  stopScan();
+  clearBarcodeResults();
+});
 wireResultContainer('barcodeResults', () => barcodeResults);

@@ -1,4 +1,6 @@
-// Swipe-to-delete rows for lists (used by the day view, day.js).
+// Swipe-to-delete rows for lists (used by the day view, day.js). Also
+// reports a long-press (finger resting ~0.45 s) via onLongPress, for
+// entry-actions.js.
 
 // --- Swipe rows, iOS style: drag a row left to reveal a red "Löschen"
 // button behind it (it snaps open past half its width, closed otherwise);
@@ -22,7 +24,8 @@ document.addEventListener('pointerdown', (e) => {
   if(!e.target.closest('.swipe-row')) closeOpenSwipes(null);
 }, true);
 
-function initSwipeList(listEl, { onTap, onDelete }){
+const LONG_PRESS_MS = 450;
+function initSwipeList(listEl, { onTap, onDelete, onLongPress }){
   if(listEl.dataset.swipeInit) return;
   listEl.dataset.swipeInit = '1';
   let drag = null;
@@ -30,13 +33,23 @@ function initSwipeList(listEl, { onTap, onDelete }){
   listEl.addEventListener('pointerdown', (e) => {
     const content = e.target.closest('.swipe-content');
     if(!content || e.button > 0) return;
-    drag = { content, id: e.pointerId, x: e.clientX, y: e.clientY, base: content._swipeOffset || 0, moved: false };
+    const d = { content, id: e.pointerId, x: e.clientX, y: e.clientY, base: content._swipeOffset || 0, moved: false };
+    drag = d;
+    // Only a closed row can be long-pressed (an open one shows Löschen)
+    if(onLongPress && !d.base){
+      d.timer = setTimeout(() => {
+        if(drag !== d || d.moved) return;
+        d.long = true;
+        onLongPress(Number(content.getAttribute('data-idx')), content, d.x, d.y);
+      }, LONG_PRESS_MS);
+    }
   });
   listEl.addEventListener('pointermove', (e) => {
-    if(!drag || e.pointerId !== drag.id) return;
+    if(!drag || e.pointerId !== drag.id || drag.long) return; // lifted: entry-actions.js takes over
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     if(!drag.moved){
       if(Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      clearTimeout(drag.timer);
       if(Math.abs(dy) > Math.abs(dx)){ drag = null; return; } // a scroll, not a swipe
       drag.moved = true;
       closeOpenSwipes(drag.content);
@@ -51,6 +64,8 @@ function initSwipeList(listEl, { onTap, onDelete }){
   const finish = (e, cancelled) => {
     if(!drag || e.pointerId !== drag.id) return;
     const d = drag; drag = null;
+    clearTimeout(d.timer);
+    if(d.long) return; // entry-actions.js handles the release
     d.content.classList.remove('dragging');
     if(d.moved){
       setSwipeOffset(d.content, !cancelled && d.content._swipeOffset < SWIPE_OPEN / 2 ? SWIPE_OPEN : 0);
